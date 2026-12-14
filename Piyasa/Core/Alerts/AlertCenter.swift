@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import WidgetKit
 
 /// Detects level approaches and breaks, sharp moves, funding flips, RSI extremes
 /// and order book walls, and keeps the alert history.
@@ -24,7 +25,6 @@ final class AlertCenter {
     private enum Keys {
         static let history = "alerts.history.v1"
         static let fired = "alerts.fired.v1"
-        static let muted = "alerts.muted.v1"
     }
 
     private struct SymbolMemory {
@@ -50,7 +50,7 @@ final class AlertCenter {
         let decoder = JSONDecoder()
         history = defaults.data(forKey: Keys.history).flatMap { try? decoder.decode([AlertRecord].self, from: $0) } ?? []
         fired = defaults.data(forKey: Keys.fired).flatMap { try? decoder.decode([String: Date].self, from: $0) } ?? [:]
-        muted = Set(defaults.stringArray(forKey: Keys.muted) ?? [])
+        muted = MutedAssets.load()
     }
 
     var visibleHistory: [AlertRecord] {
@@ -74,7 +74,8 @@ final class AlertCenter {
     }
 
     private func saveMuted() {
-        defaults.set(muted.sorted(), forKey: Keys.muted)
+        MutedAssets.save(muted)
+        WidgetCenter.shared.reloadAllTimelines()
         if let toast, muted.contains(toast.symbol) { self.toast = nil }
     }
 

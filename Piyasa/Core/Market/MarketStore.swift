@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import WidgetKit
 
 @Observable
 final class MarketStore {
@@ -108,7 +109,25 @@ final class MarketStore {
             }
         }
         lastRefresh = .now
+        updateWidget()
         if selected.walls == nil { await refreshDepth() }
+    }
+
+    /// Hands the widget the latest prices and nearest strong levels.
+    private func updateWidget() {
+        var items: [String: WidgetSnapshot.Item] = [:]
+        for entry in entries {
+            guard let price = entry.price else { continue }
+            let strong = AlertCenter.Rules.strongLevel
+            items[entry.id] = WidgetSnapshot.Item(
+                price: price,
+                change: entry.change24h,
+                support: entry.analysis?.support.first { $0.strength >= strong }?.price,
+                resistance: entry.analysis?.resistance.first { $0.strength >= strong }?.price
+            )
+        }
+        WidgetSnapshot(items: items, updatedAt: .now).save()
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     private func load(_ entry: MarketEntry) async {

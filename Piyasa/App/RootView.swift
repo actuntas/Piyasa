@@ -33,6 +33,15 @@ struct RootView: View {
                 container.alerts.toast = nil
             }
         }
+        .onOpenURL { url in
+            // piyasa://asset/BTCUSDT from the widget
+            guard url.scheme == "piyasa" else { return }
+            if url.host() == "asset", let symbol = url.pathComponents.last, symbol != "/" {
+                container.show(symbol)
+            } else {
+                container.tab = .market
+            }
+        }
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
             case .active: container.market.start()

@@ -11,12 +11,21 @@ settings:
     SWIFT_APPROACHABLE_CONCURRENCY: YES
     SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY: YES
     ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEVELOPMENT_TEAM: Y2BT3VZF9M
 targets:
   Piyasa:
     type: application
     platform: iOS
     sources:
       - Piyasa
+      - Shared
+    dependencies:
+      - target: PiyasaWidget
+    entitlements:
+      path: Piyasa/Piyasa.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.actuntas.piyasa
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.actuntas.piyasa
@@ -33,3 +42,33 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  PiyasaWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - PiyasaWidget
+      - Shared
+      - Piyasa/Domain
+      - Piyasa/Core/Binance/BinanceClient.swift
+      - Piyasa/DesignSystem/Foundation/Format.swift
+      - Piyasa/DesignSystem/Tokens/PiyasaColor.swift
+    entitlements:
+      path: PiyasaWidget/PiyasaWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.actuntas.piyasa
+    info:
+      path: PiyasaWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Piyasa
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.actuntas.piyasa.widget
+        PRODUCT_NAME: PiyasaWidget
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        SKIP_INSTALL: YES

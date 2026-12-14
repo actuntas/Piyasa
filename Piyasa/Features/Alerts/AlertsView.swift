@@ -55,7 +55,7 @@ struct AlertsView: View {
             }
             .textCase(nil)
         } footer: {
-            Text("Kapattığın varlıklardan alarm gelmez, listede de görünmez.")
+            Text("Kapattığın varlıklardan alarm gelmez, listede de görünmez. Widget ve CarPlay de sadece açık olanları gösterir.")
         }
     }
 
