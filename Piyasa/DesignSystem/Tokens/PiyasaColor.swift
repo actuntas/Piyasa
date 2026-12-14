@@ -32,7 +32,8 @@ enum PiyasaColor {
 }
 
 extension Color {
-    init(light: UInt32, dark: UInt32) {
+    /// Nonisolated: SwiftUI resolves colours on its async render thread.
+    nonisolated init(light: UInt32, dark: UInt32) {
         self.init(uiColor: UIColor { traits in
             UIColor(hex: traits.userInterfaceStyle == .dark ? dark : light)
         })
@@ -40,7 +41,7 @@ extension Color {
 }
 
 private extension UIColor {
-    convenience init(hex: UInt32) {
+    nonisolated convenience init(hex: UInt32) {
         self.init(
             red: CGFloat((hex >> 16) & 0xFF) / 255,
             green: CGFloat((hex >> 8) & 0xFF) / 255,
