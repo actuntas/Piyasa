@@ -41,17 +41,20 @@ nonisolated struct Analysis: Sendable {
 
     var trendLabel: String {
         switch trendScore {
-        case 3...: "Güçlü yükseliş"
-        case 1...: "Zayıf yükseliş"
-        case ...(-3): "Güçlü düşüş"
-        case ...(-1): "Zayıf düşüş"
-        default: "Yatay"
+        case 3...: String(localized: "Güçlü yükseliş")
+        case 1...: String(localized: "Zayıf yükseliş")
+        case ...(-3): String(localized: "Güçlü düşüş")
+        case ...(-1): String(localized: "Zayıf düşüş")
+        default: String(localized: "Yatay")
         }
     }
 }
 
 nonisolated struct Derivatives: Sendable {
+    /// Rate for one funding period, in percent.
     var fundingPct: Double?
+    /// Most perpetuals fund every 8 hours, some (e.g. gold and silver) every 4.
+    var fundingIntervalHours = 8
     var openInterest: Double?
     var openInterestChangePct: Double?
     var longShortAccounts: Double?

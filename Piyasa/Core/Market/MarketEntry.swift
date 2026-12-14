@@ -17,6 +17,9 @@ final class MarketEntry: Identifiable {
     var analysis: Analysis?
     var derivatives: Derivatives?
     var walls: BookWalls?
+    /// Why the last data refresh failed; nil once it succeeds.
+    var loadError: LoadError?
+    var depthFailed = false
 
     var id: String { asset.symbol }
     var price: Double? { livePrice ?? analysis?.price }
@@ -24,4 +27,28 @@ final class MarketEntry: Identifiable {
     init(asset: Asset) {
         self.asset = asset
     }
+}
+
+/// What the user is told when Binance can't be reached.
+enum LoadError: Equatable {
+    /// Binance refuses connections from the user's region (HTTP 451/403).
+    case regionBlocked
+    case offline
+    case failed
+
+    init(_ error: any Error) {
+        switch error {
+        case BinanceClient.Failure.status(451), BinanceClient.Failure.status(403):
+            self = .regionBlocked
+        case let error as URLError where Self.offlineCodes.contains(error.code):
+            self = .offline
+        default:
+            self = .failed
+        }
+    }
+
+    private static let offlineCodes: Set<URLError.Code> = [
+        .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed,
+        .internationalRoamingOff, .cannotFindHost, .cannotConnectToHost, .timedOut,
+    ]
 }

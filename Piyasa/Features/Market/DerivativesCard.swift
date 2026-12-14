@@ -12,11 +12,11 @@ struct DerivativesCard: View {
 
     var body: some View {
         let d = derivatives ?? Derivatives()
-        let annual = d.fundingPct.map { $0 * 3 * 365 }
+        let annual = d.fundingPct.map { $0 * 24 / Double(max(d.fundingIntervalHours, 1)) * 365 }
         VStack(alignment: .leading, spacing: 14) {
             CardTitle(title: "Vadeli piyasa")
             HStack(spacing: 12) {
-                kpi("Fonlama (8 saat)", Format.percent(d.fundingPct, 4), tone: d.fundingPct) {
+                kpi("Fonlama (\(d.fundingIntervalHours) saat)", Format.percent(d.fundingPct, 4), tone: d.fundingPct) {
                     Text("yıllık \(Format.percent(annual, 1))")
                 }
                 kpi("Açık pozisyon", Format.usd(d.openInterest), tone: nil) {
@@ -30,7 +30,7 @@ struct DerivativesCard: View {
         .card()
     }
 
-    private func kpi(_ title: String, _ value: String, tone: Double?, @ViewBuilder sub: () -> Text) -> some View {
+    private func kpi(_ title: LocalizedStringKey, _ value: String, tone: Double?, @ViewBuilder sub: () -> Text) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
                 .font(.caption)
@@ -49,7 +49,7 @@ struct DerivativesCard: View {
 }
 
 private struct RatioRow: View {
-    let title: String
+    let title: LocalizedStringKey
     let ratio: Double
 
     var body: some View {
@@ -63,9 +63,9 @@ private struct RatioRow: View {
             .font(.footnote)
             SplitBar(share: long)
             HStack {
-                Text("Long %\(Format.number(long * 100, 0))").foregroundStyle(PiyasaColor.up)
+                Text("Long \(Format.share(long))").foregroundStyle(PiyasaColor.up)
                 Spacer()
-                Text("Short %\(Format.number((1 - long) * 100, 0))").foregroundStyle(PiyasaColor.down)
+                Text("Short \(Format.share(1 - long))").foregroundStyle(PiyasaColor.down)
             }
             .font(.caption.weight(.medium).monospacedDigit())
         }

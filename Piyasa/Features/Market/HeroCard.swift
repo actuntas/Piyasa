@@ -50,6 +50,9 @@ struct HeroCard: View {
                         .foregroundStyle(PiyasaColor.textTertiary)
                 }
                 .font(.caption)
+            } else if let error = entry.loadError {
+                LoadErrorView(error: error)
+                    .frame(maxWidth: .infinity, minHeight: 300)
             } else {
                 ProgressView()
                     .frame(maxWidth: .infinity, minHeight: 300)
@@ -83,5 +86,63 @@ private struct DayRange: View {
         }
         .font(.caption.monospacedDigit())
         .foregroundStyle(PiyasaColor.textSecondary)
+    }
+}
+
+/// Shown in place of the chart when the asset's data couldn't be loaded.
+private struct LoadErrorView: View {
+    @Environment(AppContainer.self) private var container
+    let error: LoadError
+    @State private var isRetrying = false
+
+    var body: some View {
+        VStack(spacing: 10) {
+            Image(systemName: symbol)
+                .font(.title)
+                .foregroundStyle(PiyasaColor.textTertiary)
+            Text(title)
+                .font(.headline)
+            Text(message)
+                .font(.footnote)
+                .foregroundStyle(PiyasaColor.textSecondary)
+            Button {
+                Task {
+                    isRetrying = true
+                    await container.market.retry()
+                    isRetrying = false
+                }
+            } label: {
+                if isRetrying { ProgressView() } else { Text("Tekrar dene") }
+            }
+            .buttonStyle(.glass)
+            .disabled(isRetrying)
+            .padding(.top, 4)
+        }
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, 12)
+    }
+
+    private var symbol: String {
+        switch error {
+        case .regionBlocked: "globe.badge.chevron.backward"
+        case .offline: "wifi.slash"
+        case .failed: "exclamationmark.triangle"
+        }
+    }
+
+    private var title: LocalizedStringKey {
+        switch error {
+        case .regionBlocked: "Binance bu bölgede kullanılamıyor"
+        case .offline: "İnternet bağlantısı yok"
+        case .failed: "Veriler yüklenemedi"
+        }
+    }
+
+    private var message: LocalizedStringKey {
+        switch error {
+        case .regionBlocked: "Binance bulunduğun bölgeden gelen bağlantılara izin vermiyor, bu yüzden canlı veriler yüklenemiyor."
+        case .offline: "Bağlantı geri geldiğinde veriler kendiliğinden yüklenecek."
+        case .failed: "Binance'e ulaşırken bir sorun oluştu. Birazdan kendiliğinden tekrar denenecek."
+        }
     }
 }

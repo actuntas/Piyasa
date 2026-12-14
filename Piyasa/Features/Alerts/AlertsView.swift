@@ -44,7 +44,9 @@ struct AlertsView: View {
             HStack {
                 Text("Hangi varlıklar için?")
                 Spacer()
-                Button(onlySelectedIsOn ? "Hepsini aç" : "Sadece \(market.selected.asset.code)") {
+                Button(onlySelectedIsOn
+                       ? String(localized: "Hepsini aç")
+                       : String(localized: "Sadece \(market.selected.asset.code)")) {
                     if onlySelectedIsOn {
                         alerts.setMuted([])
                     } else {
@@ -137,8 +139,8 @@ struct AlertsView: View {
         }
     }
 
-    private func rule(_ title: String, _ text: String) -> some View {
-        Text("\(Text(title + ": ").bold())\(text)")
+    private func rule(_ title: LocalizedStringKey, _ text: LocalizedStringKey) -> some View {
+        Text("\(Text(title).bold()): \(Text(text))")
             .foregroundStyle(PiyasaColor.textSecondary)
     }
 }
@@ -174,7 +176,7 @@ private struct AssetMuteChips: View {
             }
             .font(.subheadline.weight(.semibold))
         }
-        .accessibilityValue(isOn ? "Açık" : "Kapalı")
+        .accessibilityValue(isOn ? Text("Açık") : Text("Kapalı"))
     }
 }
 
@@ -193,9 +195,9 @@ private struct WatchRow: View {
             }
             MarkerTrack(position: position)
             HStack(alignment: .top) {
-                end(item.support, atr: item.supportAtr, label: "Destek", where: "aşağıda", decimals: decimals)
+                end(item.support, atr: item.supportAtr, kind: .support, decimals: decimals)
                 Spacer()
-                end(item.resistance, atr: item.resistanceAtr, label: "Direnç", where: "yukarıda", decimals: decimals)
+                end(item.resistance, atr: item.resistanceAtr, kind: .resistance, decimals: decimals)
                     .multilineTextAlignment(.trailing)
             }
         }
@@ -209,11 +211,12 @@ private struct WatchRow: View {
     }
 
     @ViewBuilder
-    private func end(_ level: Level?, atr: Double?, label: String, where place: String, decimals: Int) -> some View {
+    private func end(_ level: Level?, atr: Double?, kind: LevelKind, decimals: Int) -> some View {
         if let level {
             let isNear = (atr ?? .infinity) <= AlertCenter.Rules.approachAtr * 2
-            VStack(alignment: label == "Destek" ? .leading : .trailing, spacing: 1) {
-                Text("\(label) %\(Format.number(abs(level.price / item.price - 1) * 100, 1)) \(place)")
+            let gap = Format.share(abs(level.price / item.price - 1), 1)
+            VStack(alignment: kind == .support ? .leading : .trailing, spacing: 1) {
+                Text(kind == .support ? "Destek \(gap) aşağıda" : "Direnç \(gap) yukarıda")
                     .font(.caption)
                     .fontWeight(isNear ? .semibold : .regular)
                     .foregroundStyle(isNear ? PiyasaColor.accent : PiyasaColor.textTertiary)
@@ -222,7 +225,7 @@ private struct WatchRow: View {
                     .foregroundStyle(isNear ? PiyasaColor.accent : PiyasaColor.textPrimary)
             }
         } else {
-            Text("\(label) yok")
+            Text(kind == .support ? "Destek yok" : "Direnç yok")
                 .font(.caption)
                 .foregroundStyle(PiyasaColor.textTertiary)
         }

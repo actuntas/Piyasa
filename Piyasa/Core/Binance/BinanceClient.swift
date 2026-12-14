@@ -39,8 +39,14 @@ nonisolated struct BinanceClient: Sendable {
         return (price, change)
     }
 
+    /// Funding period per perpetual. Only symbols that differ from the 8-hour default are listed.
+    func fundingIntervals() async throws -> [String: Int] {
+        try await decode([FundingInfo].self, "\(Self.futures)/fapi/v1/fundingInfo")
+            .reduce(into: [:]) { $0[$1.symbol] = $1.fundingIntervalHours }
+    }
+
     /// Perpetual futures positioning. Endpoints a symbol lacks come back nil.
-    func derivatives(symbol: String) async -> Derivatives {
+    func derivatives(symbol: String, fundingIntervalHours: Int) async -> Derivatives {
         async let premium = try? decode(Premium.self, "\(Self.futures)/fapi/v1/premiumIndex?symbol=\(symbol)")
         async let interest = try? decode([OpenInterest].self, "\(Self.futures)/futures/data/openInterestHist?symbol=\(symbol)&period=1d&limit=8")
         async let accounts = try? decode([Ratio].self, "\(Self.futures)/futures/data/globalLongShortAccountRatio?symbol=\(symbol)&period=1h&limit=1")
@@ -51,6 +57,7 @@ nonisolated struct BinanceClient: Sendable {
         let weekAgo = history.count > 1 ? Double(history[0].sumOpenInterestValue) : nil
         return Derivatives(
             fundingPct: await premium.flatMap { Double($0.lastFundingRate) }.map { $0 * 100 },
+            fundingIntervalHours: fundingIntervalHours,
             openInterest: now,
             openInterestChangePct: now.flatMap { n in weekAgo.map { (n / $0 - 1) * 100 } },
             longShortAccounts: await accounts?.first.flatMap { Double($0.longShortRatio) },
@@ -112,6 +119,11 @@ private nonisolated struct Ticker: Decodable {
 
 private nonisolated struct Premium: Decodable {
     let lastFundingRate: String
+}
+
+private nonisolated struct FundingInfo: Decodable {
+    let symbol: String
+    let fundingIntervalHours: Int
 }
 
 private nonisolated struct OpenInterest: Decodable {

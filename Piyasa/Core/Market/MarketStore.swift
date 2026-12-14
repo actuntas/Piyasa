@@ -6,11 +6,13 @@
 //
 
 import Foundation
+import os
 import WidgetKit
 
 @Observable
 final class MarketStore {
     private static let refreshInterval: TimeInterval = 5 * 60
+    private static let log = Logger(subsystem: "com.actuntas.piyasa", category: "market")
     private static let depthInterval: Duration = .seconds(60)
     private static let selectedKey = "market.selected.v1"
 
@@ -22,7 +24,9 @@ final class MarketStore {
     @ObservationIgnored private let client: BinanceClient
     @ObservationIgnored private let alerts: AlertCenter
     @ObservationIgnored private var tasks: [Task<Void, Never>] = []
-    @ObservationIgnored private var lastRefresh: Date?
+    @ObservationIgnored private var nextRefresh = Date.distantPast
+    @ObservationIgnored private var failedRefreshes = 0
+    @ObservationIgnored private var fundingIntervals: [String: Int]?
 
     init(client: BinanceClient, alerts: AlertCenter, assets: [Asset] = Asset.all) {
         self.client = client
@@ -35,6 +39,8 @@ final class MarketStore {
 
     var selected: MarketEntry { entry(for: selectedSymbol) ?? entries[0] }
     var isLive: Bool { connected.count == Set(entries.map(\.asset.market)).count }
+    /// Not live, and the last attempt to load data failed.
+    var isOffline: Bool { !isLive && entries.contains { $0.loadError != nil } }
 
     func entry(for symbol: String) -> MarketEntry? {
         entries.first { $0.asset.symbol == symbol }
@@ -63,8 +69,8 @@ final class MarketStore {
         }
         tasks.append(Task { [weak self] in
             while !Task.isCancelled {
-                if let self, self.isStale { await self.refresh() }
-                try? await Task.sleep(for: .seconds(30))
+                if let self, Date.now >= self.nextRefresh { await self.refresh() }
+                try? await Task.sleep(for: .seconds(5))
             }
         })
         tasks.append(Task { [weak self] in
@@ -79,11 +85,6 @@ final class MarketStore {
         tasks.forEach { $0.cancel() }
         tasks.removeAll()
         connected.removeAll()
-    }
-
-    private var isStale: Bool {
-        guard let lastRefresh else { return true }
-        return Date.now.timeIntervalSince(lastRefresh) >= Self.refreshInterval
     }
 
     // MARK: - Live feed
@@ -107,14 +108,27 @@ final class MarketStore {
         guard !isRefreshing else { return }
         isRefreshing = true
         defer { isRefreshing = false }
-        await withTaskGroup(of: Void.self) { group in
+        if fundingIntervals == nil { fundingIntervals = try? await client.fundingIntervals() }
+        let succeeded = await withTaskGroup(of: Bool.self) { group in
             for entry in entries {
                 group.addTask { await self.load(entry) }
             }
+            var all = true
+            for await ok in group { all = all && ok }
+            return all
         }
-        lastRefresh = .now
+        // Failures retry sooner, backing off from 15 seconds up to the normal interval.
+        failedRefreshes = succeeded ? 0 : failedRefreshes + 1
+        let wait = succeeded ? Self.refreshInterval : min(15 * pow(2, Double(failedRefreshes - 1)), Self.refreshInterval)
+        nextRefresh = .now.addingTimeInterval(wait)
         updateWidget()
         if selected.walls == nil { await refreshDepth() }
+    }
+
+    /// Tries again right away, from the error card's button.
+    func retry() async {
+        failedRefreshes = 0
+        await refresh()
     }
 
     /// Hands the widget the latest prices and nearest strong levels.
@@ -134,11 +148,13 @@ final class MarketStore {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
-    private func load(_ entry: MarketEntry) async {
+    private func load(_ entry: MarketEntry) async -> Bool {
         let asset = entry.asset
         do {
             async let candles = client.candles(for: asset)
-            async let derivatives = client.derivatives(symbol: asset.symbol)
+            async let derivatives = client.derivatives(
+                symbol: asset.symbol, fundingIntervalHours: fundingIntervals?[asset.symbol] ?? 8
+            )
             async let ticker = client.ticker(for: asset)
             let (c, d, t) = try await (candles, derivatives, ticker)
 
@@ -147,9 +163,13 @@ final class MarketStore {
             entry.candles = c
             entry.derivatives = d
             entry.analysis = Analyzer.analyze(daily: c.daily, intraday: c.intraday, price: entry.livePrice ?? t.price)
+            entry.loadError = nil
             alerts.onRefresh(entry)
+            return true
         } catch {
-            print("Failed to load \(asset.symbol): \(error)")
+            entry.loadError = LoadError(error)
+            Self.log.error("Failed to load \(asset.symbol, privacy: .public): \(error)")
+            return false
         }
     }
 
@@ -159,9 +179,11 @@ final class MarketStore {
         do {
             let book = try await client.depth(for: entry.asset)
             entry.walls = WallFinder.find(in: book, price: price, atr: analysis.atr)
+            entry.depthFailed = false
             alerts.onWalls(entry)
         } catch {
-            print("Depth failed for \(entry.asset.symbol): \(error)")
+            entry.depthFailed = true
+            Self.log.error("Depth failed for \(entry.asset.symbol, privacy: .public): \(error)")
         }
     }
 }

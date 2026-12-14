@@ -22,7 +22,7 @@ nonisolated struct Asset: Identifiable, Hashable, Sendable {
 
     var id: String { symbol }
     var displayName: String { name == code ? name : "\(name) · \(code)" }
-    var tagLabel: String { tag ?? (market == .spot ? "spot" : "vadeli") }
+    var tagLabel: String { tag ?? (market == .spot ? String(localized: "spot") : String(localized: "vadeli")) }
 
     static let all: [Asset] = [
         Asset(symbol: "BTCUSDT", code: "BTC", name: "Bitcoin", tag: nil, market: .spot, decimals: 0),
@@ -30,7 +30,7 @@ nonisolated struct Asset: Identifiable, Hashable, Sendable {
         Asset(symbol: "SOLUSDT", code: "SOL", name: "Solana", tag: nil, market: .spot, decimals: 2),
         Asset(symbol: "XRPUSDT", code: "XRP", name: "XRP", tag: nil, market: .spot, decimals: 4),
         Asset(symbol: "AVAXUSDT", code: "AVAX", name: "Avalanche", tag: nil, market: .spot, decimals: 3),
-        Asset(symbol: "XAUTUSDT", code: "XAUT", name: "Altın", tag: "ons", market: .spot, decimals: 1),
-        Asset(symbol: "XAGUSDT", code: "XAG", name: "Gümüş", tag: "vadeli", market: .futures, decimals: 3),
+        Asset(symbol: "XAUTUSDT", code: "XAUT", name: String(localized: "Altın"), tag: String(localized: "ons"), market: .spot, decimals: 1),
+        Asset(symbol: "XAGUSDT", code: "XAG", name: String(localized: "Gümüş"), tag: String(localized: "vadeli"), market: .futures, decimals: 3),
     ]
 }

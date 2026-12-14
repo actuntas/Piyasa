@@ -7,9 +7,18 @@
 
 import Foundation
 
-/// Turkish number and date formatting, matching the web dashboard.
+/// Number and date formatting in the language the app is running in.
 enum Format {
-    static let locale = Locale(identifier: "tr_TR")
+    /// The app's resolved localization with the user's region, so numbers never
+    /// come out in a different language than the surrounding text.
+    static let locale: Locale = {
+        let language = Bundle.main.preferredLocalizations.first ?? "en"
+        return Locale(components: .init(
+            languageCode: Locale.LanguageCode(language),
+            script: nil,
+            languageRegion: Locale.current.region
+        ))
+    }()
 
     static func number(_ value: Double?, _ decimals: Int) -> String {
         guard let value, value.isFinite else { return "-" }
@@ -20,16 +29,26 @@ enum Format {
         number(value, decimals)
     }
 
+    /// A signed change given in percent, e.g. `1.5` → "+1,5%" / "+%1,5".
     static func percent(_ value: Double?, _ decimals: Int = 2) -> String {
         guard let value, value.isFinite else { return "-" }
-        return "\(value >= 0 ? "+" : "−")\(number(abs(value), decimals))%"
+        return (value / 100).formatted(
+            .percent.sign(strategy: .always()).precision(.fractionLength(decimals)).locale(locale)
+        )
+    }
+
+    /// An unsigned share given as a fraction, e.g. `0.42` → "42%" / "%42".
+    static func share(_ fraction: Double?, _ decimals: Int = 0) -> String {
+        guard let fraction, fraction.isFinite else { return "-" }
+        return fraction.formatted(.percent.precision(.fractionLength(decimals)).locale(locale))
     }
 
     static func usd(_ value: Double?) -> String {
         guard let value, value.isFinite else { return "-" }
-        if value >= 1e9 { return "$\(number(value / 1e9, 2)) mr" }
-        if value >= 1e6 { return "$\(number(value / 1e6, 1)) mn" }
-        return "$\(number(value / 1e3, 0)) bin"
+        let decimals = value >= 1e9 ? 2 : value >= 1e6 ? 1 : 0
+        return value.formatted(
+            .currency(code: "USD").notation(.compactName).precision(.fractionLength(0...decimals)).locale(locale)
+        )
     }
 
     /// Axis labels drop decimals the price doesn't need.
@@ -47,10 +66,11 @@ enum Format {
     }
 
     static func ago(_ date: Date, now: Date = .now) -> String {
-        let minutes = Int((now.timeIntervalSince(date) / 60).rounded())
-        if minutes < 1 { return "az önce" }
-        if minutes < 60 { return "\(minutes) dk önce" }
-        if minutes < 24 * 60 { return "\(Int((Double(minutes) / 60).rounded())) sa önce" }
+        let elapsed = now.timeIntervalSince(date)
+        if elapsed < 60 { return String(localized: "az önce") }
+        if elapsed < 24 * 3600 {
+            return date.formatted(.relative(presentation: .numeric, unitsStyle: .abbreviated).locale(locale))
+        }
         return date.formatted(.dateTime.day().month(.abbreviated).hour().minute().locale(locale))
     }
 }

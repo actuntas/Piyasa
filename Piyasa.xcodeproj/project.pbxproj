@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		06FA19A4398061681FD24C0E /* TickerStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91CB7E58C8DFCA7727D34777 /* TickerStream.swift */; };
+		0AA3EAA8570863CD3759B2C8 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F164155B90A978CA95EFF663 /* Localizable.xcstrings */; };
 		17E8959A127A7A4B59FF436A /* MarketEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1FE7C8F156C7A06CEB3AA0D /* MarketEntry.swift */; };
 		17EA5DBF7DFC9667CC683A95 /* OrderBookCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E76F124E910AA251B43867D8 /* OrderBookCard.swift */; };
 		1A5574900450BFD8B25B68EB /* BinanceClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9772179C253FB986B301109 /* BinanceClient.swift */; };
@@ -129,6 +130,7 @@
 		E53305405F105F6DD21C1B00 /* Card.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Card.swift; sourceTree = "<group>"; };
 		E76F124E910AA251B43867D8 /* OrderBookCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderBookCard.swift; sourceTree = "<group>"; };
 		F0952F8591032D6EF568F6E9 /* Piyasa.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Piyasa.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F164155B90A978CA95EFF663 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		F1FE7C8F156C7A06CEB3AA0D /* MarketEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarketEntry.swift; sourceTree = "<group>"; };
 		FA2F4A4AFE15BB16606023A7 /* PiyasaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PiyasaApp.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -324,6 +326,7 @@
 			isa = PBXGroup;
 			children = (
 				A4E7FA40AEB6E99C7379FCE7 /* Assets.xcassets */,
+				F164155B90A978CA95EFF663 /* Localizable.xcstrings */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -398,11 +401,15 @@
 				};
 			};
 			buildConfigurationList = A770AA865DD96839107ED664 /* Build configuration list for PBXProject "Piyasa" */;
-			developmentRegion = tr;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
+				en,
+				es,
+				ru,
 				tr,
+				uk,
 			);
 			mainGroup = 71CB49A2F65BBC9DBAE78A2A;
 			minimizedProjectReferenceProxies = 1;
@@ -423,6 +430,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				66DEA9FA62DAC2EE7E96F05F /* Assets.xcassets in Resources */,
+				0AA3EAA8570863CD3759B2C8 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -551,6 +559,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -558,6 +567,7 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
@@ -693,6 +703,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -701,6 +712,7 @@
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;

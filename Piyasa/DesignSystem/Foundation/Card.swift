@@ -28,8 +28,8 @@ extension View {
 }
 
 struct CardTitle: View {
-    let title: String
-    var trailing: String?
+    let title: LocalizedStringKey
+    var trailing: LocalizedStringKey?
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {

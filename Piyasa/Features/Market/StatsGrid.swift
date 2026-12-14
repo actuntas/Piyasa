@@ -34,7 +34,7 @@ struct StatsGrid: View {
                 note(rsiNote)
             }
             StatTile(title: "52 haftalık aralık") {
-                Text("%\(Format.number(rangePosition * 100, 0))").statValue()
+                Text(Format.share(rangePosition)).statValue()
                 MarkerTrack(position: rangePosition, filled: true)
                 HStack {
                     Text(Format.price(a.low52w, asset.decimals))
@@ -45,8 +45,8 @@ struct StatsGrid: View {
                 .foregroundStyle(PiyasaColor.textTertiary)
             }
             StatTile(title: "Günlük ortalama hareket") {
-                Text("±\(Format.number(a.atr / price * 100, 1))%").statValue()
-                note("ATR 14 · ±\(Format.price(a.atr, asset.decimals)) · yıllık oynaklık %\(Format.number(a.volatility30d * 100, 0))")
+                Text(verbatim: "±\(Format.share(a.atr / price, 1))").statValue()
+                note(String(localized: "ATR 14 · ±\(Format.price(a.atr, asset.decimals)) · yıllık oynaklık \(Format.share(a.volatility30d))"))
             }
             StatTile(title: "Trend") {
                 Text(a.trendLabel)
@@ -63,7 +63,9 @@ struct StatsGrid: View {
 
     private var rsiNote: String {
         guard let rsi = analysis.rsiDaily else { return "-" }
-        return rsi < 30 ? "Aşırı satım bölgesi" : rsi > 70 ? "Aşırı alım bölgesi" : "Nötr bölge"
+        return rsi < 30 ? String(localized: "Aşırı satım bölgesi")
+            : rsi > 70 ? String(localized: "Aşırı alım bölgesi")
+            : String(localized: "Nötr bölge")
     }
 
     private func change(_ value: Double?) -> Text {
@@ -79,7 +81,7 @@ struct StatsGrid: View {
 }
 
 private struct StatTile<Content: View>: View {
-    let title: String
+    let title: LocalizedStringKey
     @ViewBuilder let content: Content
 
     var body: some View {

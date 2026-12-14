@@ -68,21 +68,21 @@ nonisolated enum Analyzer {
             if let price { candidates.append(Candidate(price: price, source: source, weight: weight)) }
         }
         for l in swingLevels(daily, wing: 3, tolerance: atr * 0.5) {
-            add(l.price, "Günlük salınım ×\(l.touches)", 1 + Double(min(l.touches, 6)) * 0.5)
+            add(l.price, String(localized: "Günlük salınım ×\(l.touches)"), 1 + Double(min(l.touches, 6)) * 0.5)
         }
         if let intraday {
             for l in swingLevels(Array(intraday.suffix(360)), wing: 4, tolerance: atr * 0.3) {
-                add(l.price, "4s salınım ×\(l.touches)", 0.6 + Double(min(l.touches, 6)) * 0.3)
+                add(l.price, String(localized: "4s salınım ×\(l.touches)"), 0.6 + Double(min(l.touches, 6)) * 0.3)
             }
         }
-        for (name, value) in dayPivots.values { add(value, name == "P" ? "Günlük pivot" : "Günlük \(name)", 0.7) }
-        for (name, value) in weekPivots.values { add(value, name == "P" ? "Haftalık pivot" : "Haftalık \(name)", 1) }
+        for (name, value) in dayPivots.values { add(value, name == "P" ? String(localized: "Günlük pivot") : String(localized: "Günlük \(name)"), 0.7) }
+        for (name, value) in weekPivots.values { add(value, name == "P" ? String(localized: "Haftalık pivot") : String(localized: "Haftalık \(name)"), 1) }
         add(sma20, "SMA20", 1)
         add(sma50, "SMA50", 1)
         add(sma200, "SMA200", 1)
         for (ratio, value) in fibonacci { add(value, String(format: "Fib %%%.1f", ratio * 100), 0.8) }
-        add(high52w, "52 hafta zirve", 1.5)
-        add(low52w, "52 hafta dip", 1.5)
+        add(high52w, String(localized: "52 hafta zirve"), 1.5)
+        add(low52w, String(localized: "52 hafta dip"), 1.5)
 
         let levels = confluence(candidates, atr: atr)
         let resistance = pick(levels.filter { $0.price > price + atr * 0.1 }.sorted { $0.price < $1.price }, atr: atr)

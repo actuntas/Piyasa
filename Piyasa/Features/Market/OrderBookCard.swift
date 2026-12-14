@@ -18,16 +18,16 @@ struct OrderBookCard: View {
                 let bid = w.bidShare ?? 0.5
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Text("Fiyatın ±%1 yakınındaki emirler").foregroundStyle(PiyasaColor.textSecondary)
+                        Text("Fiyatın ±\(Format.share(0.01)) yakınındaki emirler").foregroundStyle(PiyasaColor.textSecondary)
                         Spacer()
                         Text(Format.usd(w.bidNear + w.askNear)).monospacedDigit()
                     }
                     .font(.footnote)
                     SplitBar(share: bid)
                     HStack {
-                        Text("Alış %\(Format.number(bid * 100, 0)) · \(Format.usd(w.bidNear))").foregroundStyle(PiyasaColor.up)
+                        Text("Alış \(Format.share(bid)) · \(Format.usd(w.bidNear))").foregroundStyle(PiyasaColor.up)
                         Spacer()
-                        Text("\(Format.usd(w.askNear)) · Satış %\(Format.number((1 - bid) * 100, 0))").foregroundStyle(PiyasaColor.down)
+                        Text("\(Format.usd(w.askNear)) · Satış \(Format.share(1 - bid))").foregroundStyle(PiyasaColor.down)
                     }
                     .font(.caption.weight(.medium).monospacedDigit())
                 }
@@ -35,6 +35,11 @@ struct OrderBookCard: View {
                     walls("Satış duvarları", w.askWalls, color: PiyasaColor.down)
                     walls("Alış duvarları", w.bidWalls, color: PiyasaColor.up)
                 }
+            } else if entry.depthFailed {
+                Text("Emir defteri alınamadı. Birazdan tekrar denenecek.")
+                    .font(.footnote)
+                    .foregroundStyle(PiyasaColor.textSecondary)
+                    .frame(maxWidth: .infinity, minHeight: 80)
             } else {
                 ProgressView()
                     .frame(maxWidth: .infinity, minHeight: 80)
@@ -44,7 +49,7 @@ struct OrderBookCard: View {
         .card()
     }
 
-    private func walls(_ title: String, _ list: [Wall], color: Color) -> some View {
+    private func walls(_ title: LocalizedStringKey, _ list: [Wall], color: Color) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
                 .font(.caption.weight(.semibold))

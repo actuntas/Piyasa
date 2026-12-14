@@ -19,6 +19,8 @@ final class AlertCenter {
         static let sharpMoveWindow: TimeInterval = 15 * 60
         static let fundingFlipMinPct = 0.002
         static let strongLevel = 2.5
+        /// Levels within this many ATRs of each other across refreshes count as the same level.
+        static let sameLevelAtr = 0.3
         static let historyLimit = 60
     }
 
@@ -27,8 +29,16 @@ final class AlertCenter {
         static let fired = "alerts.fired.v1"
     }
 
+    /// A level followed across data refreshes, whose computed price drifts a little each time.
+    private struct TrackedLevel {
+        let key: String
+        var price: Double
+        /// The side of the level the price was last clearly on: 1 above, -1 below.
+        var side: Double?
+    }
+
     private struct SymbolMemory {
-        var sides: [String: Double] = [:]
+        var levels: [TrackedLevel] = []
         var prices: [(time: Date, price: Double)] = []
         var funding: Double?
         var rsiZone: String?
@@ -95,6 +105,26 @@ final class AlertCenter {
         "\(symbol):\(String(format: "%.5g", price))"
     }
 
+    /// Finds the tracked level for `level`, or starts tracking it. A new level reuses the key
+    /// of a recent alert at nearly the same price, so cooldowns survive relaunches.
+    private func track(_ level: Level, symbol: String, atr: Double, in s: inout SymbolMemory) -> Int {
+        let tolerance = atr * Rules.sameLevelAtr
+        if let index = s.levels.indices
+            .filter({ abs(s.levels[$0].price - level.price) <= tolerance })
+            .min(by: { abs(s.levels[$0].price - level.price) < abs(s.levels[$1].price - level.price) }) {
+            s.levels[index].price = level.price
+            return index
+        }
+        let recent = fired.keys.lazy.compactMap { full -> (key: String, price: Double)? in
+            let parts = full.split(separator: ":")
+            guard parts.count == 3, parts[1] == symbol, let price = Double(parts[2]) else { return nil }
+            return ("\(parts[1]):\(parts[2])", price)
+        }
+        let reused = recent.first { abs($0.price - level.price) <= tolerance }?.key
+        s.levels.append(TrackedLevel(key: reused ?? key(symbol, level.price), price: level.price))
+        return s.levels.count - 1
+    }
+
     /// Price-driven rules, run on every tick.
     func onPrice(_ entry: MarketEntry) {
         guard let a = entry.analysis, let price = entry.livePrice, price.isFinite else { return }
@@ -103,30 +133,50 @@ final class AlertCenter {
         defer { memory[asset.symbol] = s }
         let p = { Format.price($0, asset.decimals) }
 
+        var seen: Set<String> = []
         for (level, kind) in strongLevels(a) {
-            let levelKey = key(asset.symbol, level.price)
+            let index = track(level, symbol: asset.symbol, atr: a.atr, in: &s)
+            let levelKey = s.levels[index].key
+            seen.insert(levelKey)
             let distance = price - level.price
-            let side: Double = distance > 0 ? 1 : distance < 0 ? -1 : 0
-            let prevSide = s.sides[levelKey]
-            s.sides[levelKey] = side
-
             let isResistance = kind == .resistance
-            if let prevSide, prevSide != side, abs(distance) >= a.atr * Rules.breakAtr {
-                let up = side > 0
+
+            // Inside the band around the level the side stays as it was, so the price has to
+            // clear the band on the other side to count as a break, however slowly it gets there.
+            var broke = false
+            if abs(distance) >= a.atr * Rules.breakAtr {
+                let side: Double = distance > 0 ? 1 : -1
+                broke = s.levels[index].side.map { $0 != side } ?? false
+                s.levels[index].side = side
+            }
+
+            if broke {
+                let up = distance > 0
+                let code = asset.code, levelPrice = p(level.price)
+                let title = switch (isResistance, up) {
+                case (true, true): String(localized: "\(code) \(levelPrice) direncini yukarı kırdı")
+                case (true, false): String(localized: "\(code) \(levelPrice) direncini aşağı kırdı")
+                case (false, true): String(localized: "\(code) \(levelPrice) desteğini yukarı kırdı")
+                case (false, false): String(localized: "\(code) \(levelPrice) desteğini aşağı kırdı")
+                }
                 fire(.break, levelKey, severity: .high, asset: asset,
-                     title: "\(asset.code) \(p(level.price)) \(isResistance ? "direncini" : "desteğini") \(up ? "yukarı" : "aşağı") kırdı",
-                     body: "Fiyat şu an \(p(price)). " + (up
-                        ? "Gün bu seviyenin üzerinde kapanırsa yükselişin devam etme ihtimali artar."
-                        : "Gün bu seviyenin altında kapanırsa düşüşün devam etme ihtimali artar."))
-            } else if abs(distance) <= a.atr * Rules.approachAtr {
-                let gap = Format.number(abs(level.price / price - 1) * 100, 1)
+                     title: title,
+                     body: String(localized: "Fiyat şu an \(p(price)).") + " " + (up
+                        ? String(localized: "Gün bu seviyenin üzerinde kapanırsa yükselişin devam etme ihtimali artar.")
+                        : String(localized: "Gün bu seviyenin altında kapanırsa düşüşün devam etme ihtimali artar.")))
+            } else if abs(distance) <= a.atr * Rules.approachAtr, isResistance ? distance < 0 : distance > 0 {
+                let gap = Format.share(abs(level.price / price - 1), 1)
+                let current = p(price), levelPrice = p(level.price)
                 fire(.approach, levelKey, severity: .medium, asset: asset,
-                     title: "\(asset.code) \(isResistance ? "dirence" : "desteğe") yaklaştı",
-                     body: "Fiyat \(p(price)), \(isResistance ? "direnç" : "destek") \(p(level.price)). Arada %\(gap) var. " + (isResistance
-                        ? "Burada satış gelip fiyat geri dönebilir ya da seviye kırılabilir."
-                        : "Burada alım gelip fiyat toparlanabilir ya da seviye kırılabilir."))
+                     title: isResistance
+                        ? String(localized: "\(asset.code) dirence yaklaştı")
+                        : String(localized: "\(asset.code) desteğe yaklaştı"),
+                     body: isResistance
+                        ? String(localized: "Fiyat \(current), direnç \(levelPrice). Arada \(gap) var. Burada satış gelip fiyat geri dönebilir ya da seviye kırılabilir.")
+                        : String(localized: "Fiyat \(current), destek \(levelPrice). Arada \(gap) var. Burada alım gelip fiyat toparlanabilir ya da seviye kırılabilir."))
             }
         }
+        s.levels.removeAll { !seen.contains($0.key) }
 
         // Sharp move over the rolling window
         let now = Date.now
@@ -136,10 +186,12 @@ final class AlertCenter {
             let move = price - first.price
             if abs(move) >= a.atr * Rules.sharpMoveAtr {
                 let minutes = Int((now.timeIntervalSince(first.time) / 60).rounded())
-                let pct = Format.number(abs(price / first.price - 1) * 100, 1)
+                let pct = Format.share(abs(price / first.price - 1), 1)
                 fire(.move, asset.symbol, severity: .medium, asset: asset,
-                     title: "\(asset.code) \(minutes) dakikada %\(pct) \(move > 0 ? "yükseldi" : "düştü")",
-                     body: "\(p(first.price)) → \(p(price)). Bu varlık için normalden hızlı bir hareket.")
+                     title: move > 0
+                        ? String(localized: "\(asset.code) \(minutes) dakikada \(pct) yükseldi")
+                        : String(localized: "\(asset.code) \(minutes) dakikada \(pct) düştü"),
+                     body: "\(p(first.price)) → \(p(price)). " + String(localized: "Bu varlık için normalden hızlı bir hareket."))
             }
         }
     }
@@ -155,10 +207,12 @@ final class AlertCenter {
             let sign: Double = abs(funding) < Rules.fundingFlipMinPct ? 0 : (funding > 0 ? 1 : -1)
             if let prev = s.funding, prev != 0, sign != 0, sign != prev {
                 fire(.funding, asset.symbol, severity: .medium, asset: asset,
-                     title: "\(asset.code) vadelide \(sign < 0 ? "düşüş" : "yükseliş") beklentisi ağır bastı",
+                     title: sign < 0
+                        ? String(localized: "\(asset.code) vadelide düşüş beklentisi ağır bastı")
+                        : String(localized: "\(asset.code) vadelide yükseliş beklentisi ağır bastı"),
                      body: sign < 0
-                        ? "Fonlama negatife döndü: vadelide düşüşe oynayanlar (short) artık yükselişe oynayanlara ödeme yapıyor. Kalabalık short tarafı ani yükselişlerle sıkışabilir."
-                        : "Fonlama pozitife döndü: vadelide yükselişe oynayanlar (long) artık düşüşe oynayanlara ödeme yapıyor. Kalabalık long tarafı ani düşüşlerde zorlanabilir.")
+                        ? String(localized: "Fonlama negatife döndü: vadelide düşüşe oynayanlar (short) artık yükselişe oynayanlara ödeme yapıyor. Kalabalık short tarafı ani yükselişlerle sıkışabilir.")
+                        : String(localized: "Fonlama pozitife döndü: vadelide yükselişe oynayanlar (long) artık düşüşe oynayanlara ödeme yapıyor. Kalabalık long tarafı ani düşüşlerde zorlanabilir."))
             }
             if sign != 0 { s.funding = sign } else if s.funding == nil { s.funding = 0 }
         }
@@ -166,11 +220,14 @@ final class AlertCenter {
         guard let rsi = a.rsiDaily else { return }
         let zone = rsi < 30 ? "low" : rsi > 70 ? "high" : "mid"
         if let prev = s.rsiZone, prev != zone, zone != "mid" {
+            let value = Format.number(rsi, 0)
             fire(.rsi, "\(asset.symbol):\(zone)", severity: .medium, asset: asset,
-                 title: "\(asset.code) \(zone == "low" ? "aşırı satım" : "aşırı alım") bölgesinde (RSI \(Format.number(rsi, 0)))",
+                 title: zone == "low"
+                    ? String(localized: "\(asset.code) aşırı satım bölgesinde (RSI \(value))")
+                    : String(localized: "\(asset.code) aşırı alım bölgesinde (RSI \(value))"),
                  body: zone == "low"
-                    ? "Fiyat kısa sürede çok düştü, tepki yükselişi gelebilir. Tek başına dönüş sinyali değildir."
-                    : "Fiyat kısa sürede çok yükseldi, geri çekilme gelebilir. Tek başına dönüş sinyali değildir.")
+                    ? String(localized: "Fiyat kısa sürede çok düştü, tepki yükselişi gelebilir. Tek başına dönüş sinyali değildir.")
+                    : String(localized: "Fiyat kısa sürede çok yükseldi, geri çekilme gelebilir. Tek başına dönüş sinyali değildir."))
         }
         s.rsiZone = zone
     }
@@ -178,12 +235,21 @@ final class AlertCenter {
     func onWalls(_ entry: MarketEntry) {
         guard let a = entry.analysis, let walls = entry.walls else { return }
         let asset = entry.asset
+        var s = memory[asset.symbol, default: SymbolMemory()]
+        defer { memory[asset.symbol] = s }
         for (level, kind) in strongLevels(a) {
             guard let wall = walls.wall(near: level, kind: kind) else { continue }
+            let levelKey = s.levels[track(level, symbol: asset.symbol, atr: a.atr, in: &s)].key
             let isResistance = kind == .resistance
-            fire(.wall, key(asset.symbol, level.price), severity: .info, asset: asset,
-                 title: "\(asset.code) \(Format.price(level.price, asset.decimals)) \(isResistance ? "direncinde büyük satış emri" : "desteğinde büyük alış emri")",
-                 body: "Bu seviyede \(Format.usd(wall.usd)) \(isResistance ? "satış" : "alış") emri bekliyor, normalin \(Format.number(wall.multiple, 1)) katı. \(isResistance ? "Direnç" : "Destek") güçlenmiş olabilir.")
+            let code = asset.code, levelPrice = Format.price(level.price, asset.decimals)
+            let usd = Format.usd(wall.usd), multiple = Format.number(wall.multiple, 1)
+            fire(.wall, levelKey, severity: .info, asset: asset,
+                 title: isResistance
+                    ? String(localized: "\(code) \(levelPrice) direncinde büyük satış emri")
+                    : String(localized: "\(code) \(levelPrice) desteğinde büyük alış emri"),
+                 body: isResistance
+                    ? String(localized: "Bu seviyede \(usd) satış emri bekliyor, normalin \(multiple) katı. Direnç güçlenmiş olabilir.")
+                    : String(localized: "Bu seviyede \(usd) alış emri bekliyor, normalin \(multiple) katı. Destek güçlenmiş olabilir."))
         }
     }
 

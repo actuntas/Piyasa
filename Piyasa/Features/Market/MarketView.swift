@@ -40,7 +40,7 @@ struct MarketView: View {
             .navigationTitle("Piyasa")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    LiveBadge(isLive: market.isLive)
+                    LiveBadge(isLive: market.isLive, isOffline: market.isOffline)
                 }
             }
             .refreshable { await market.refresh() }
@@ -50,14 +50,15 @@ struct MarketView: View {
 
 private struct LiveBadge: View {
     let isLive: Bool
+    let isOffline: Bool
 
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: "circle.fill")
                 .font(.system(size: 7))
-                .foregroundStyle(isLive ? PiyasaColor.up : PiyasaColor.textTertiary)
+                .foregroundStyle(isLive ? PiyasaColor.up : isOffline ? PiyasaColor.down : PiyasaColor.textTertiary)
                 .symbolEffect(.pulse, isActive: isLive)
-            Text(isLive ? "Canlı" : "Bağlanıyor")
+            (isLive ? Text("Canlı") : isOffline ? Text("Bağlantı yok") : Text("Bağlanıyor"))
                 .font(.subheadline.weight(.medium))
         }
         .padding(.horizontal, 8)
