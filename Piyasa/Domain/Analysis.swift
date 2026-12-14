@@ -41,11 +41,11 @@ nonisolated struct Analysis: Sendable {
 
     var trendLabel: String {
         switch trendScore {
-        case 3...: String(localized: "Güçlü yükseliş")
-        case 1...: String(localized: "Zayıf yükseliş")
-        case ...(-3): String(localized: "Güçlü düşüş")
-        case ...(-1): String(localized: "Zayıf düşüş")
-        default: String(localized: "Yatay")
+        case 3...: String(localized: "Strong uptrend")
+        case 1...: String(localized: "Weak uptrend")
+        case ...(-3): String(localized: "Strong downtrend")
+        case ...(-1): String(localized: "Weak downtrend")
+        default: String(localized: "Sideways")
         }
     }
 }

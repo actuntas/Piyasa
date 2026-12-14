@@ -83,7 +83,7 @@ struct CandleChart: View {
         let m = model
         Chart {
             ForEach(m.levels) { level in
-                RuleMark(y: .value("Seviye", level.price))
+                RuleMark(y: .value("Level", level.price))
                     .foregroundStyle(level.color.opacity(0.55))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))
                     .annotation(position: .top, alignment: .leading, spacing: 1) {
@@ -95,30 +95,30 @@ struct CandleChart: View {
 
             ForEach(m.bars) { bar in
                 let color = bar.isUp ? PiyasaColor.up : PiyasaColor.down
-                RuleMark(x: .value("Mum", bar.id), yStart: .value("Düşük", bar.candle.low), yEnd: .value("Yüksek", bar.candle.high))
+                RuleMark(x: .value("Candle", bar.id), yStart: .value("Low", bar.candle.low), yEnd: .value("High", bar.candle.high))
                     .lineStyle(StrokeStyle(lineWidth: 1))
                     .foregroundStyle(color)
                 RectangleMark(
-                    x: .value("Mum", bar.id),
-                    yStart: .value("Açılış", min(bar.candle.open, bar.candle.close)),
-                    yEnd: .value("Kapanış", max(max(bar.candle.open, bar.candle.close), min(bar.candle.open, bar.candle.close) + m.minBody)),
+                    x: .value("Candle", bar.id),
+                    yStart: .value("Open", min(bar.candle.open, bar.candle.close)),
+                    yEnd: .value("Close", max(max(bar.candle.open, bar.candle.close), min(bar.candle.open, bar.candle.close) + m.minBody)),
                     width: .ratio(0.62)
                 )
                 .foregroundStyle(color)
             }
 
             ForEach(m.sma20) { point in
-                LineMark(x: .value("Mum", point.id), y: .value("SMA 20", point.value), series: .value("Seri", "SMA 20"))
+                LineMark(x: .value("Candle", point.id), y: .value("SMA 20", point.value), series: .value("Series", "SMA 20"))
                     .foregroundStyle(PiyasaColor.sma20)
                     .lineStyle(StrokeStyle(lineWidth: 1.6, lineCap: .round))
             }
             ForEach(m.sma50) { point in
-                LineMark(x: .value("Mum", point.id), y: .value("SMA 50", point.value), series: .value("Seri", "SMA 50"))
+                LineMark(x: .value("Candle", point.id), y: .value("SMA 50", point.value), series: .value("Series", "SMA 50"))
                     .foregroundStyle(PiyasaColor.sma50)
                     .lineStyle(StrokeStyle(lineWidth: 1.6, lineCap: .round))
             }
 
-            RuleMark(y: .value("Fiyat", price))
+            RuleMark(y: .value("Price", price))
                 .foregroundStyle(PiyasaColor.textPrimary.opacity(0.35))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
                 .annotation(position: .trailing, alignment: .center, spacing: 4) {
@@ -131,7 +131,7 @@ struct CandleChart: View {
                 }
 
             if let selection, m.bars.indices.contains(selection) {
-                RuleMark(x: .value("Mum", selection))
+                RuleMark(x: .value("Candle", selection))
                     .foregroundStyle(PiyasaColor.textPrimary.opacity(0.2))
             }
         }
@@ -171,8 +171,8 @@ struct CandleChart: View {
         return VStack(alignment: .leading, spacing: 2) {
             Text(Format.day(c.time, withHour: timeframe == .intraday))
                 .font(.caption2.weight(.semibold))
-            Text("A \(p(c.open))  Y \(p(c.high))")
-            Text("D \(p(c.low))  K \(p(c.close))")
+            Text("O \(p(c.open))  H \(p(c.high))")
+            Text("L \(p(c.low))  C \(p(c.close))")
                 .foregroundStyle(PiyasaColor.tone(c.close - c.open))
         }
         .font(.caption2.monospacedDigit())

@@ -167,11 +167,11 @@ final class AlertCenter {
             let code = asset.code, shown = p(levelPrice)
             fire(.break, "\(s.levels[index].key):\(up ? "up" : "down")", severity: .high, asset: asset,
                  title: up
-                    ? String(localized: "\(code) \(shown) direncini yukarı kırdı")
-                    : String(localized: "\(code) \(shown) desteğini aşağı kırdı"),
-                 body: String(localized: "Fiyat şu an \(p(price)).") + " " + (up
-                    ? String(localized: "Gün bu seviyenin üzerinde kapanırsa yükselişin devam etme ihtimali artar.")
-                    : String(localized: "Gün bu seviyenin altında kapanırsa düşüşün devam etme ihtimali artar.")))
+                    ? String(localized: "\(code) broke above \(shown) resistance")
+                    : String(localized: "\(code) broke below \(shown) support"),
+                 body: String(localized: "The price is now \(p(price)).") + " " + (up
+                    ? String(localized: "If the day closes above this level, the rally is more likely to continue.")
+                    : String(localized: "If the day closes below this level, the decline is more likely to continue.")))
             return true
         }
 
@@ -189,11 +189,11 @@ final class AlertCenter {
                 let current = p(price), levelPrice = p(level.price)
                 fire(.approach, levelKey, severity: .medium, asset: asset,
                      title: isResistance
-                        ? String(localized: "\(asset.code) dirence yaklaştı")
-                        : String(localized: "\(asset.code) desteğe yaklaştı"),
+                        ? String(localized: "\(asset.code) is nearing resistance")
+                        : String(localized: "\(asset.code) is nearing support"),
                      body: isResistance
-                        ? String(localized: "Fiyat \(current), direnç \(levelPrice). Arada \(gap) var. Burada satış gelip fiyat geri dönebilir ya da seviye kırılabilir.")
-                        : String(localized: "Fiyat \(current), destek \(levelPrice). Arada \(gap) var. Burada alım gelip fiyat toparlanabilir ya da seviye kırılabilir."))
+                        ? String(localized: "Price \(current), resistance \(levelPrice), \(gap) apart. Sellers may step in here and push the price back, or the level may break.")
+                        : String(localized: "Price \(current), support \(levelPrice), \(gap) apart. Buyers may step in here and lift the price, or the level may break."))
             }
         }
         // Levels left out of this analysis, usually because the price is sitting on them,
@@ -213,9 +213,9 @@ final class AlertCenter {
                 let pct = Format.share(abs(price / first.price - 1), 1)
                 fire(.move, asset.symbol, severity: .medium, asset: asset,
                      title: move > 0
-                        ? String(localized: "\(asset.code) \(minutes) dakikada \(pct) yükseldi")
-                        : String(localized: "\(asset.code) \(minutes) dakikada \(pct) düştü"),
-                     body: "\(p(first.price)) → \(p(price)). " + String(localized: "Bu varlık için normalden hızlı bir hareket."))
+                        ? String(localized: "\(asset.code) rose \(pct) in \(minutes) min")
+                        : String(localized: "\(asset.code) fell \(pct) in \(minutes) min"),
+                     body: "\(p(first.price)) → \(p(price)). " + String(localized: "An unusually fast move for this asset."))
             }
         }
     }
@@ -234,11 +234,11 @@ final class AlertCenter {
             if let prev = s.funding, prev != 0, sign != 0, sign != prev {
                 fire(.funding, asset.symbol, severity: .medium, asset: asset,
                      title: sign < 0
-                        ? String(localized: "\(asset.code) vadelide düşüş beklentisi ağır bastı")
-                        : String(localized: "\(asset.code) vadelide yükseliş beklentisi ağır bastı"),
+                        ? String(localized: "\(asset.code): futures traders now lean bearish")
+                        : String(localized: "\(asset.code): futures traders now lean bullish"),
                      body: sign < 0
-                        ? String(localized: "Fonlama negatife döndü: vadelide düşüşe oynayanlar (short) artık yükselişe oynayanlara ödeme yapıyor. Kalabalık short tarafı ani yükselişlerle sıkışabilir.")
-                        : String(localized: "Fonlama pozitife döndü: vadelide yükselişe oynayanlar (long) artık düşüşe oynayanlara ödeme yapıyor. Kalabalık long tarafı ani düşüşlerde zorlanabilir."))
+                        ? String(localized: "Funding turned negative: in futures, those betting on a fall (shorts) now pay those betting on a rise. A crowded short side can get squeezed by sudden rallies.")
+                        : String(localized: "Funding turned positive: in futures, those betting on a rise (longs) now pay those betting on a fall. A crowded long side can struggle in sudden drops."))
             }
             if sign != 0 { s.funding = sign } else if s.funding == nil { s.funding = 0 }
         }
@@ -249,11 +249,11 @@ final class AlertCenter {
             let value = Format.number(rsi, 0)
             fire(.rsi, "\(asset.symbol):\(zone)", severity: .medium, asset: asset,
                  title: zone == "low"
-                    ? String(localized: "\(asset.code) aşırı satım bölgesinde (RSI \(value))")
-                    : String(localized: "\(asset.code) aşırı alım bölgesinde (RSI \(value))"),
+                    ? String(localized: "\(asset.code) is oversold (RSI \(value))")
+                    : String(localized: "\(asset.code) is overbought (RSI \(value))"),
                  body: zone == "low"
-                    ? String(localized: "Fiyat kısa sürede çok düştü, tepki yükselişi gelebilir. Tek başına dönüş sinyali değildir.")
-                    : String(localized: "Fiyat kısa sürede çok yükseldi, geri çekilme gelebilir. Tek başına dönüş sinyali değildir."))
+                    ? String(localized: "The price fell a lot in a short time; a relief bounce may follow. On its own this is not a reversal signal.")
+                    : String(localized: "The price rose a lot in a short time; a pullback may follow. On its own this is not a reversal signal."))
         }
         s.rsiZone = zone
     }
@@ -273,11 +273,11 @@ final class AlertCenter {
             let usd = Format.usd(wall.usd), multiple = Format.number(wall.multiple, 1)
             fire(.wall, levelKey, severity: .info, asset: asset,
                  title: isResistance
-                    ? String(localized: "\(code) \(levelPrice) direncinde büyük satış emri")
-                    : String(localized: "\(code) \(levelPrice) desteğinde büyük alış emri"),
+                    ? String(localized: "\(code): large sell order at \(levelPrice) resistance")
+                    : String(localized: "\(code): large buy order at \(levelPrice) support"),
                  body: isResistance
-                    ? String(localized: "Bu seviyede \(usd) satış emri bekliyor, normalin \(multiple) katı. Direnç güçlenmiş olabilir.")
-                    : String(localized: "Bu seviyede \(usd) alış emri bekliyor, normalin \(multiple) katı. Destek güçlenmiş olabilir."))
+                    ? String(localized: "\(usd) in sell orders are waiting at this level, \(multiple)× the usual. Resistance may have strengthened.")
+                    : String(localized: "\(usd) in buy orders are waiting at this level, \(multiple)× the usual. Support may have strengthened."))
         }
     }
 

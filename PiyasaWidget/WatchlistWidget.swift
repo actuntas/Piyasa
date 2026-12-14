@@ -17,8 +17,8 @@ struct WatchlistWidget: Widget {
                     LinearGradient(colors: [PiyasaColor.card, PiyasaColor.background], startPoint: .top, endPoint: .bottom)
                 }
         }
-        .configurationDisplayName("Takip listesi")
-        .description("Alarmı açık varlıkların fiyatı ve en yakın seviyeleri. CarPlay'de de görünür.")
+        .configurationDisplayName("Watchlist")
+        .description("Prices and nearest levels for assets with alerts on. Also shows in CarPlay.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
     }
 }
@@ -86,7 +86,7 @@ struct WatchlistWidgetView: View {
         let rows = entry.rows.prefix(4)
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("Takip listesi").font(.caption.weight(.semibold))
+                Text("Watchlist").font(.caption.weight(.semibold))
                 Spacer()
                 HStack(spacing: 4) {
                     updated
@@ -132,7 +132,7 @@ struct WatchlistWidgetView: View {
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Fiyatları yenile")
+        .accessibilityLabel("Refresh prices")
     }
 
     /// Distance to the nearest strong support and resistance.
@@ -171,7 +171,7 @@ struct WatchlistWidgetView: View {
     private var empty: some View {
         VStack(alignment: .leading, spacing: 4) {
             Image(systemName: "bell.slash")
-            Text("Alarmlar sekmesinden takip etmek istediğin varlıkları aç.")
+            Text("Turn on the assets you want to follow in the Alerts tab.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

@@ -67,7 +67,7 @@ enum Format {
 
     static func ago(_ date: Date, now: Date = .now) -> String {
         let elapsed = now.timeIntervalSince(date)
-        if elapsed < 60 { return String(localized: "az önce") }
+        if elapsed < 60 { return String(localized: "just now") }
         if elapsed < 24 * 3600 {
             return date.formatted(.relative(presentation: .numeric, unitsStyle: .abbreviated).locale(locale))
         }

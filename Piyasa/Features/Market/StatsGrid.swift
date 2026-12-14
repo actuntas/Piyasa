@@ -17,10 +17,10 @@ struct StatsGrid: View {
         let rangeSpan = a.high52w - a.low52w
         let rangePosition = rangeSpan > 0 ? (price - a.low52w) / rangeSpan : 0.5
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-            StatTile(title: "RSI (günlük)") {
+            StatTile(title: "RSI (daily)") {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(Format.number(a.rsiDaily, 0)).statValue()
-                    Text("4s \(Format.number(a.rsiIntraday, 0))")
+                    Text("4h \(Format.number(a.rsiIntraday, 0))")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(PiyasaColor.textTertiary)
                 }
@@ -33,7 +33,7 @@ struct StatsGrid: View {
                 )
                 note(rsiNote)
             }
-            StatTile(title: "52 haftalık aralık") {
+            StatTile(title: "52-week range") {
                 Text(Format.share(rangePosition)).statValue()
                 MarkerTrack(position: rangePosition, filled: true)
                 HStack {
@@ -44,9 +44,9 @@ struct StatsGrid: View {
                 .font(.caption2.monospacedDigit())
                 .foregroundStyle(PiyasaColor.textTertiary)
             }
-            StatTile(title: "Günlük ortalama hareket") {
+            StatTile(title: "Average daily move") {
                 Text(verbatim: "±\(Format.share(a.atr / price, 1))").statValue()
-                note(String(localized: "ATR 14 · ±\(Format.price(a.atr, asset.decimals)) · yıllık oynaklık \(Format.share(a.volatility30d))"))
+                note(String(localized: "ATR 14 · ±\(Format.price(a.atr, asset.decimals)) · annual volatility \(Format.share(a.volatility30d))"))
             }
             StatTile(title: "Trend") {
                 Text(a.trendLabel)
@@ -54,7 +54,7 @@ struct StatsGrid: View {
                     .foregroundStyle(a.trendScore > 0 ? PiyasaColor.up : a.trendScore < 0 ? PiyasaColor.down : PiyasaColor.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                Text("7g \(change(a.change7d)) · 30g \(change(a.change30d)) · 90g \(change(a.change90d))")
+                Text("7d \(change(a.change7d)) · 30d \(change(a.change30d)) · 90d \(change(a.change90d))")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(PiyasaColor.textTertiary)
             }
@@ -63,9 +63,9 @@ struct StatsGrid: View {
 
     private var rsiNote: String {
         guard let rsi = analysis.rsiDaily else { return "-" }
-        return rsi < 30 ? String(localized: "Aşırı satım bölgesi")
-            : rsi > 70 ? String(localized: "Aşırı alım bölgesi")
-            : String(localized: "Nötr bölge")
+        return rsi < 30 ? String(localized: "Oversold zone")
+            : rsi > 70 ? String(localized: "Overbought zone")
+            : String(localized: "Neutral zone")
     }
 
     private func change(_ value: Double?) -> Text {

@@ -11,7 +11,7 @@ import WidgetKit
 /// Runs when the widget's refresh button is tapped. WidgetKit reloads the
 /// timeline after it returns, and the reload fetches fresh tickers.
 nonisolated struct RefreshWatchlistIntent: AppIntent {
-    static let title: LocalizedStringResource = "Fiyatları yenile"
+    static let title: LocalizedStringResource = "Refresh prices"
     static let isDiscoverable = false
 
     func perform() async throws -> some IntentResult {

@@ -13,30 +13,30 @@ struct OrderBookCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            CardTitle(title: "Emir defteri", trailing: entry.walls.map { "\(Format.time($0.updatedAt)) güncellendi" })
+            CardTitle(title: "Order book", trailing: entry.walls.map { "Updated \(Format.time($0.updatedAt))" })
             if let w = entry.walls {
                 let bid = w.bidShare ?? 0.5
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
-                        Text("Fiyatın ±\(Format.share(0.01)) yakınındaki emirler").foregroundStyle(PiyasaColor.textSecondary)
+                        Text("Orders within ±\(Format.share(0.01)) of the price").foregroundStyle(PiyasaColor.textSecondary)
                         Spacer()
                         Text(Format.usd(w.bidNear + w.askNear)).monospacedDigit()
                     }
                     .font(.footnote)
                     SplitBar(share: bid)
                     HStack {
-                        Text("Alış \(Format.share(bid)) · \(Format.usd(w.bidNear))").foregroundStyle(PiyasaColor.up)
+                        Text("Buy \(Format.share(bid)) · \(Format.usd(w.bidNear))").foregroundStyle(PiyasaColor.up)
                         Spacer()
-                        Text("\(Format.usd(w.askNear)) · Satış \(Format.share(1 - bid))").foregroundStyle(PiyasaColor.down)
+                        Text("\(Format.usd(w.askNear)) · Sell \(Format.share(1 - bid))").foregroundStyle(PiyasaColor.down)
                     }
                     .font(.caption.weight(.medium).monospacedDigit())
                 }
                 HStack(alignment: .top, spacing: 12) {
-                    walls("Satış duvarları", w.askWalls, color: PiyasaColor.down)
-                    walls("Alış duvarları", w.bidWalls, color: PiyasaColor.up)
+                    walls("Sell walls", w.askWalls, color: PiyasaColor.down)
+                    walls("Buy walls", w.bidWalls, color: PiyasaColor.up)
                 }
             } else if entry.depthFailed {
-                Text("Emir defteri alınamadı. Birazdan tekrar denenecek.")
+                Text("Couldn't load the order book. Trying again shortly.")
                     .font(.footnote)
                     .foregroundStyle(PiyasaColor.textSecondary)
                     .frame(maxWidth: .infinity, minHeight: 80)
@@ -55,7 +55,7 @@ struct OrderBookCard: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(PiyasaColor.textSecondary)
             if list.isEmpty {
-                Text("Belirgin duvar yok")
+                Text("No notable walls")
                     .font(.caption)
                     .foregroundStyle(PiyasaColor.textTertiary)
             }

@@ -14,17 +14,17 @@ struct DerivativesCard: View {
         let d = derivatives ?? Derivatives()
         let annual = d.fundingPct.map { $0 * 24 / Double(max(d.fundingIntervalHours, 1)) * 365 }
         VStack(alignment: .leading, spacing: 14) {
-            CardTitle(title: "Vadeli piyasa")
+            CardTitle(title: "Futures market")
             HStack(spacing: 12) {
-                kpi("Fonlama (\(d.fundingIntervalHours) saat)", Format.percent(d.fundingPct, 4), tone: d.fundingPct) {
-                    Text("yıllık \(Format.percent(annual, 1))")
+                kpi("Funding (\(d.fundingIntervalHours)h)", Format.percent(d.fundingPct, 4), tone: d.fundingPct) {
+                    Text("annual \(Format.percent(annual, 1))")
                 }
-                kpi("Açık pozisyon", Format.usd(d.openInterest), tone: nil) {
-                    Text("7g \(Text(Format.percent(d.openInterestChangePct, 1)).foregroundStyle(PiyasaColor.tone(d.openInterestChangePct)))")
+                kpi("Open interest", Format.usd(d.openInterest), tone: nil) {
+                    Text("7d \(Text(Format.percent(d.openInterestChangePct, 1)).foregroundStyle(PiyasaColor.tone(d.openInterestChangePct)))")
                 }
             }
-            if let ratio = d.longShortAccounts { RatioRow(title: "Long / short, tüm hesaplar", ratio: ratio) }
-            if let ratio = d.longShortTopTraders { RatioRow(title: "Long / short, büyük hesaplar", ratio: ratio) }
+            if let ratio = d.longShortAccounts { RatioRow(title: "Long / short, all accounts", ratio: ratio) }
+            if let ratio = d.longShortTopTraders { RatioRow(title: "Long / short, top traders", ratio: ratio) }
         }
         .foregroundStyle(PiyasaColor.textPrimary)
         .card()

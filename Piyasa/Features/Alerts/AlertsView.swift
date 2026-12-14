@@ -17,7 +17,7 @@ struct AlertsView: View {
         NavigationStack {
             List {
                 Section {
-                    Text("Uygulama açık olduğu sürece \(market.entries.count) varlığı izler. Önemli bir şey olunca burada listelenir ve ekranın üstünde kısa bir bildirim çıkar.")
+                    Text("While the app is open, it watches \(market.entries.count) assets. When something important happens, it's listed here and a short notification appears at the top of the screen.")
                         .font(.subheadline)
                         .foregroundStyle(PiyasaColor.textSecondary)
                         .listRowBackground(Color.clear)
@@ -30,7 +30,7 @@ struct AlertsView: View {
             }
             .scrollContentBackground(.hidden)
             .background { AmbientBackground() }
-            .navigationTitle("Alarmlar")
+            .navigationTitle("Alerts")
         }
     }
 
@@ -42,11 +42,11 @@ struct AlertsView: View {
                 .padding(.vertical, 4)
         } header: {
             HStack {
-                Text("Hangi varlıklar için?")
+                Text("For which assets?")
                 Spacer()
                 Button(onlySelectedIsOn
-                       ? String(localized: "Hepsini aç")
-                       : String(localized: "Sadece \(market.selected.asset.code)")) {
+                       ? String(localized: "Turn all on")
+                       : String(localized: "Only \(market.selected.asset.code)")) {
                     if onlySelectedIsOn {
                         alerts.setMuted([])
                     } else {
@@ -57,7 +57,7 @@ struct AlertsView: View {
             }
             .textCase(nil)
         } footer: {
-            Text("Kapattığın varlıklardan alarm gelmez, listede de görünmez. Widget ve CarPlay de sadece açık olanları gösterir.")
+            Text("Assets you turn off send no alerts and are hidden from the list. The widget and CarPlay also show only the ones that are on.")
         }
     }
 
@@ -69,7 +69,7 @@ struct AlertsView: View {
         Section {
             let items = alerts.visibleHistory
             if items.isEmpty {
-                Text("Henüz alarm yok. Bir şey olduğunda burada görünecek.")
+                Text("No alerts yet. They'll show up here when something happens.")
                     .font(.subheadline)
                     .foregroundStyle(PiyasaColor.textTertiary)
             } else {
@@ -85,10 +85,10 @@ struct AlertsView: View {
             }
         } header: {
             HStack {
-                Text("Son alarmlar")
+                Text("Recent alerts")
                 Spacer()
                 if !alerts.visibleHistory.isEmpty {
-                    Button("Temizle", role: .destructive) { alerts.clearHistory() }
+                    Button("Clear", role: .destructive) { alerts.clearHistory() }
                         .font(.subheadline.weight(.medium))
                 }
             }
@@ -100,7 +100,7 @@ struct AlertsView: View {
         Section {
             let items = alerts.watchlist(market.entries.filter { !alerts.isMuted($0.id) })
             if items.isEmpty {
-                Text("Alarmı açık varlık yok. Yukarıdan seçebilirsin.")
+                Text("No assets have alerts on. You can pick them above.")
                     .font(.subheadline)
                     .foregroundStyle(PiyasaColor.textTertiary)
             }
@@ -113,24 +113,24 @@ struct AlertsView: View {
                 .buttonStyle(.plain)
             }
         } header: {
-            Text("Fiyat seviyelere ne kadar yakın?")
+            Text("How close is the price to its levels?")
                 .textCase(nil)
         } footer: {
-            Text("Çizgi, fiyatın en yakın güçlü destek (solda) ile direnç (sağda) arasındaki yerini gösterir. Turuncu olanlar seviyeye çok yakın.")
+            Text("The bar shows where the price sits between the nearest strong support (left) and resistance (right). Orange ones are very close to a level.")
         }
     }
 
     private var rulesSection: some View {
         Section {
-            DisclosureGroup("Hangi durumlarda alarm gelir?") {
+            DisclosureGroup("When do alerts fire?") {
                 VStack(alignment: .leading, spacing: 10) {
-                    rule("Seviyeye yaklaşma", "Fiyat güçlü bir destek ya da dirence çok yaklaştığında.")
-                    rule("Kırılım", "Fiyat bu seviyelerden birini geçtiğinde.")
-                    rule("Sert hareket", "15 dakika içinde normalden hızlı yükseliş ya da düşüş olduğunda.")
-                    rule("Vadeli", "Fonlama yön değiştirdiğinde, yani vadelide beklenti yükselişten düşüşe ya da tersine döndüğünde.")
-                    rule("RSI", "Fiyat kısa sürede çok yükselip ya da düşüp aşırı bölgeye girdiğinde.")
-                    rule("Büyük emir", "Bir destek ya da direncin üzerinde normalden çok büyük alış ya da satış emri biriktiğinde.")
-                    Text("Aynı alarm kısa sürede tekrar gelmez. Alarmlar yatırım tavsiyesi değildir.")
+                    rule("Nearing a level", "When the price gets very close to a strong support or resistance.")
+                    rule("Breakout", "When the price crosses one of these levels.")
+                    rule("Sharp move", "When the price rises or falls faster than usual within 15 minutes.")
+                    rule("Futures", "When funding changes direction, meaning futures sentiment flips from bullish to bearish or back.")
+                    rule("RSI", "When a quick rise or fall pushes the price into an extreme zone.")
+                    rule("Large order", "When an unusually large buy or sell order builds up at a support or resistance level.")
+                    Text("The same alert won't repeat for a while. Alerts are not investment advice.")
                         .foregroundStyle(PiyasaColor.textTertiary)
                 }
                 .font(.footnote)
@@ -176,7 +176,7 @@ private struct AssetMuteChips: View {
             }
             .font(.subheadline.weight(.semibold))
         }
-        .accessibilityValue(isOn ? Text("Açık") : Text("Kapalı"))
+        .accessibilityValue(isOn ? Text("On") : Text("Off"))
     }
 }
 
@@ -216,7 +216,7 @@ private struct WatchRow: View {
             let isNear = (atr ?? .infinity) <= AlertCenter.Rules.approachAtr * 2
             let gap = Format.share(abs(level.price / item.price - 1), 1)
             VStack(alignment: kind == .support ? .leading : .trailing, spacing: 1) {
-                Text(kind == .support ? "Destek \(gap) aşağıda" : "Direnç \(gap) yukarıda")
+                Text(kind == .support ? "Support \(gap) below" : "Resistance \(gap) above")
                     .font(.caption)
                     .fontWeight(isNear ? .semibold : .regular)
                     .foregroundStyle(isNear ? PiyasaColor.accent : PiyasaColor.textTertiary)
@@ -225,7 +225,7 @@ private struct WatchRow: View {
                     .foregroundStyle(isNear ? PiyasaColor.accent : PiyasaColor.textPrimary)
             }
         } else {
-            Text(kind == .support ? "Destek yok" : "Direnç yok")
+            Text(kind == .support ? "No support" : "No resistance")
                 .font(.caption)
                 .foregroundStyle(PiyasaColor.textTertiary)
         }

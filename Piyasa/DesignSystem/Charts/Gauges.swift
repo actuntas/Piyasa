@@ -60,6 +60,6 @@ struct StrengthDots: View {
                     .frame(width: 5, height: 5)
             }
         }
-        .accessibilityLabel("Güç \(filled) / 5")
+        .accessibilityLabel("Strength \(filled) of 5")
     }
 }

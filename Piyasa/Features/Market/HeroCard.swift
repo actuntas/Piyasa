@@ -34,7 +34,7 @@ struct HeroCard: View {
                 }
             }
 
-            Picker("Zaman dilimi", selection: $timeframe) {
+            Picker("Timeframe", selection: $timeframe) {
                 ForEach(Timeframe.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
@@ -46,7 +46,7 @@ struct HeroCard: View {
                     legend("SMA 20", PiyasaColor.sma20)
                     legend("SMA 50", PiyasaColor.sma50)
                     Spacer()
-                    Text("Basılı tutup kaydır")
+                    Text("Press and drag")
                         .foregroundStyle(PiyasaColor.textTertiary)
                 }
                 .font(.caption)
@@ -82,7 +82,7 @@ private struct DayRange: View {
             MarkerTrack(position: span > 0 ? (price - today.low) / span : 0.5)
                 .frame(maxWidth: 140)
             Text(Format.price(today.high, decimals))
-            Text("bugün").foregroundStyle(PiyasaColor.textTertiary)
+            Text("today").foregroundStyle(PiyasaColor.textTertiary)
         }
         .font(.caption.monospacedDigit())
         .foregroundStyle(PiyasaColor.textSecondary)
@@ -112,7 +112,7 @@ private struct LoadErrorView: View {
                     isRetrying = false
                 }
             } label: {
-                if isRetrying || container.market.isRefreshing { ProgressView() } else { Text("Tekrar dene") }
+                if isRetrying || container.market.isRefreshing { ProgressView() } else { Text("Try again") }
             }
             .buttonStyle(.glass)
             .disabled(isRetrying || container.market.isRefreshing)
@@ -132,17 +132,17 @@ private struct LoadErrorView: View {
 
     private var title: LocalizedStringKey {
         switch error {
-        case .regionBlocked: "Binance bu bölgede kullanılamıyor"
-        case .offline: "İnternet bağlantısı yok"
-        case .failed: "Veriler yüklenemedi"
+        case .regionBlocked: "Binance isn't available in your region"
+        case .offline: "No internet connection"
+        case .failed: "Couldn't load data"
         }
     }
 
     private var message: LocalizedStringKey {
         switch error {
-        case .regionBlocked: "Binance bulunduğun bölgeden gelen bağlantılara izin vermiyor, bu yüzden canlı veriler yüklenemiyor."
-        case .offline: "Bağlantı geri geldiğinde veriler kendiliğinden yüklenecek."
-        case .failed: "Binance'e ulaşırken bir sorun oluştu. Birazdan kendiliğinden tekrar denenecek."
+        case .regionBlocked: "Binance doesn't accept connections from your region, so live data can't be loaded."
+        case .offline: "Data will load on its own once you're back online."
+        case .failed: "Something went wrong reaching Binance. The app will try again shortly."
         }
     }
 }

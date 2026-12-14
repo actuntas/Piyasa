@@ -26,7 +26,7 @@ struct MarketView: View {
                         DerivativesCard(derivatives: entry.derivatives)
                         OrderBookCard(entry: entry, price: price)
                     }
-                    Text("Veriler Binance'ten canlı alınır. Yatırım tavsiyesi değildir.")
+                    Text("Live data from Binance. Not investment advice.")
                         .font(.caption)
                         .foregroundStyle(PiyasaColor.textTertiary)
                         .padding(.top, 6)
@@ -37,7 +37,7 @@ struct MarketView: View {
             }
             .scrollIndicators(.hidden)
             .background { AmbientBackground() }
-            .navigationTitle("Piyasa")
+            .navigationTitle("Market")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     LiveBadge(isLive: market.isLive, isOffline: market.isOffline)
@@ -58,7 +58,7 @@ private struct LiveBadge: View {
                 .font(.system(size: 7))
                 .foregroundStyle(isLive ? PiyasaColor.up : isOffline ? PiyasaColor.down : PiyasaColor.textTertiary)
                 .symbolEffect(.pulse, isActive: isLive)
-            (isLive ? Text("Canlı") : isOffline ? Text("Bağlantı yok") : Text("Bağlanıyor"))
+            (isLive ? Text("Live") : isOffline ? Text("Offline") : Text("Connecting"))
                 .font(.subheadline.weight(.medium))
         }
         .padding(.horizontal, 8)

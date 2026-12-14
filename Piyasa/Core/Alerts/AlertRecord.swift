@@ -18,12 +18,12 @@ nonisolated struct AlertRecord: Codable, Identifiable, Hashable, Sendable {
 
         var label: String {
             switch self {
-            case .approach: String(localized: "Seviyeye yaklaşma")
-            case .break: String(localized: "Kırılım")
-            case .move: String(localized: "Sert hareket")
-            case .funding: String(localized: "Vadeli")
+            case .approach: String(localized: "Nearing a level")
+            case .break: String(localized: "Breakout")
+            case .move: String(localized: "Sharp move")
+            case .funding: String(localized: "Futures")
             case .rsi: "RSI"
-            case .wall: String(localized: "Büyük emir")
+            case .wall: String(localized: "Large order")
             }
         }
 

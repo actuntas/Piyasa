@@ -16,13 +16,13 @@ struct LevelsCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            CardTitle(title: "Destek ve direnç", trailing: "Kaynaklar için dokun")
+            CardTitle(title: "Support and resistance", trailing: "Tap for sources")
                 .padding(.bottom, 6)
             ForEach(Array(analysis.resistance.enumerated()).reversed(), id: \.offset) { index, level in
                 row(level, id: "R\(index + 1)", kind: .resistance)
             }
             HStack {
-                Text("Şu an")
+                Text("Now")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(PiyasaColor.textSecondary)
                 Spacer()
@@ -59,7 +59,7 @@ struct LevelsCard: View {
                     Text(Format.price(level.price, entry.asset.decimals))
                         .font(.subheadline.weight(.medium).monospacedDigit())
                     if let wall {
-                        Text("\(Format.usd(wall.usd)) emir duvarı")
+                        Text("\(Format.usd(wall.usd)) order wall")
                             .font(.caption.weight(.medium))
                             .foregroundStyle(PiyasaColor.accent)
                     }

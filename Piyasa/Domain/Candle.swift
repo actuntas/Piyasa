@@ -38,6 +38,6 @@ enum Timeframe: String, CaseIterable, Identifiable {
     case daily
 
     var id: String { rawValue }
-    var title: String { self == .daily ? String(localized: "Günlük") : String(localized: "4 saat") }
+    var title: String { self == .daily ? String(localized: "Daily") : String(localized: "4 hours") }
     var barCount: Int { self == .daily ? 120 : 150 }
 }

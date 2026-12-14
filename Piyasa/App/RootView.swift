@@ -14,10 +14,10 @@ struct RootView: View {
     var body: some View {
         @Bindable var container = container
         TabView(selection: $container.tab) {
-            Tab("Piyasa", systemImage: "chart.xyaxis.line", value: AppTab.market) {
+            Tab("Market", systemImage: "chart.xyaxis.line", value: AppTab.market) {
                 MarketView()
             }
-            Tab("Alarmlar", systemImage: "bell", value: AppTab.alerts) {
+            Tab("Alerts", systemImage: "bell", value: AppTab.alerts) {
                 AlertsView()
             }
             .badge(container.alerts.unread)
