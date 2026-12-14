@@ -96,7 +96,13 @@ struct AlertsView: View {
 
     private var proximitySection: some View {
         Section {
-            ForEach(alerts.watchlist(market.entries)) { item in
+            let items = alerts.watchlist(market.entries.filter { !alerts.isMuted($0.id) })
+            if items.isEmpty {
+                Text("Alarmı açık varlık yok. Yukarıdan seçebilirsin.")
+                    .font(.subheadline)
+                    .foregroundStyle(PiyasaColor.textTertiary)
+            }
+            ForEach(items) { item in
                 Button {
                     container.show(item.entry.id)
                 } label: {
