@@ -31,6 +31,9 @@ struct AssetStrip: View {
             .scrollIndicators(.hidden)
             .scrollClipDisabled()
             .padding(.horizontal, -16)
+            .onAppear {
+                proxy.scrollTo(market.selectedSymbol, anchor: .center)
+            }
             .onChange(of: market.selectedSymbol) { _, symbol in
                 withAnimation(.snappy) { proxy.scrollTo(symbol, anchor: .center) }
             }

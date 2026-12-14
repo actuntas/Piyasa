@@ -12,6 +12,7 @@ import WidgetKit
 final class MarketStore {
     private static let refreshInterval: TimeInterval = 5 * 60
     private static let depthInterval: Duration = .seconds(60)
+    private static let selectedKey = "market.selected.v1"
 
     let entries: [MarketEntry]
     private(set) var selectedSymbol: String
@@ -27,7 +28,9 @@ final class MarketStore {
         self.client = client
         self.alerts = alerts
         entries = assets.map(MarketEntry.init)
-        selectedSymbol = assets[0].symbol
+        // Opens on the asset that was selected last time.
+        let saved = UserDefaults.standard.string(forKey: Self.selectedKey)
+        selectedSymbol = assets.first { $0.symbol == saved }?.symbol ?? assets[0].symbol
     }
 
     var selected: MarketEntry { entry(for: selectedSymbol) ?? entries[0] }
@@ -40,6 +43,7 @@ final class MarketStore {
     func select(_ symbol: String) {
         guard symbol != selectedSymbol, entry(for: symbol) != nil else { return }
         selectedSymbol = symbol
+        UserDefaults.standard.set(symbol, forKey: Self.selectedKey)
         Task { await refreshDepth() }
     }
 
