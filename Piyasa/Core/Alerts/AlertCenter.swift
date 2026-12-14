@@ -58,9 +58,12 @@ final class AlertCenter {
     @ObservationIgnored private var fired: [String: Date]
     @ObservationIgnored private var memory: [String: SymbolMemory] = [:]
     @ObservationIgnored private let defaults: UserDefaults
+    /// Injected so tests can step through time.
+    @ObservationIgnored private let clock: () -> Date
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, clock: @escaping () -> Date = { .now }) {
         self.defaults = defaults
+        self.clock = clock
         let decoder = JSONDecoder()
         history = defaults.data(forKey: Keys.history).flatMap { try? decoder.decode([AlertRecord].self, from: $0) } ?? []
         fired = defaults.data(forKey: Keys.fired).flatMap { try? decoder.decode([String: Date].self, from: $0) } ?? [:]
@@ -149,7 +152,7 @@ final class AlertCenter {
         defer { memory[asset.symbol] = s }
         let p = { Format.price($0, asset.decimals) }
 
-        let now = Date.now
+        let now = clock()
 
         /// Inside the band around a level its side stays as it was, so the price has to clear
         /// the band on the other side to count as a break, however slowly it gets there.
@@ -265,7 +268,7 @@ final class AlertCenter {
         defer { memory[asset.symbol] = s }
         var claimed: Set<Int> = []
         for (level, kind) in strongLevels(a) {
-            let index = track(level, symbol: asset.symbol, atr: a.atr, now: .now, claimed: &claimed, in: &s)
+            let index = track(level, symbol: asset.symbol, atr: a.atr, now: clock(), claimed: &claimed, in: &s)
             guard let wall = walls.wall(near: level, kind: kind) else { continue }
             let levelKey = s.levels[index].key
             let isResistance = kind == .resistance
@@ -297,7 +300,7 @@ final class AlertCenter {
     // MARK: - Firing
 
     private func fire(_ kind: AlertRecord.Kind, _ key: String, severity: AlertRecord.Severity, asset: Asset, title: String, body: String) {
-        let now = Date.now
+        let now = clock()
         let fullKey = "\(kind.rawValue):\(key)"
         if let last = fired[fullKey], now.timeIntervalSince(last) < kind.cooldown { return }
         fired[fullKey] = now

@@ -31,6 +31,7 @@
 		6B1BE21E966061F3E9E451C4 /* OrderBook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74FD27CF3A5E207ACC585C67 /* OrderBook.swift */; };
 		6B49DF956B19CEB8DDC8FADB /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BAD762B8F0EA3990C1A5039 /* WidgetSnapshot.swift */; };
 		6F16E4E68DF626622628EE0F /* WallFinder.swift in Sources */ = {isa = PBXBuildFile; fileRef = B867DF2800DB8BF65597563E /* WallFinder.swift */; };
+		72B91DD9773A371DA13D35A4 /* Fixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3901BCDD30D687FBC963F927 /* Fixtures.swift */; };
 		7571B9E39BA1D367BF311EEB /* Candle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28CFB2E29E9617AA0CF737C5 /* Candle.swift */; };
 		776AC5004FFC50891E503166 /* BinanceClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9772179C253FB986B301109 /* BinanceClient.swift */; };
 		7ACEA4BADFBE9387B09F94A0 /* AppContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B8362796DF360377892ACFE /* AppContainer.swift */; };
@@ -40,12 +41,14 @@
 		82F3CFE9AAF5D89D0A6873EC /* PiyasaWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8BE9894DD9D89A19993B9A0B /* PiyasaWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		85E9FEA6E4C2027A0DEE0CA3 /* MarketView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A9175060F4067F48BB40A6E /* MarketView.swift */; };
 		8DAB6AA60AEE27C5FBCB4864 /* WatchlistProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF25409CB28E554EA0B03227 /* WatchlistProvider.swift */; };
+		92F546EBFF9E42B7D8040977 /* AlertRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FBEBF23F978150EF7F82FB0 /* AlertRulesTests.swift */; };
 		96043F036237B415FAAA5B1F /* Asset.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFA7B791EDB61519FB7F5857 /* Asset.swift */; };
 		99D0D81D2A54C6C93A5A2317 /* WatchlistWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72FA950AC5515D1CDAC03DBA /* WatchlistWidget.swift */; };
 		A5CA4A059024E6D91CDF0502 /* DerivativesCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A09B5EF195D8BD968115D515 /* DerivativesCard.swift */; };
 		AF9DFAF1CDC633BCC34AAC3C /* AlertToast.swift in Sources */ = {isa = PBXBuildFile; fileRef = B65B14279370C0687DED047F /* AlertToast.swift */; };
 		B42AD02EE41173A8D3D756C2 /* FlowLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 293093DE6D409E44A91CBCC6 /* FlowLayout.swift */; };
 		BD5F3E8AAD3EDB118BB5BDE4 /* Indicators.swift in Sources */ = {isa = PBXBuildFile; fileRef = E07A0E87AA0E8A28AD1A06F7 /* Indicators.swift */; };
+		C33667C5DE044A89FE6BDFB5 /* AnalysisTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F34C5151C8AB11AEAD6A013 /* AnalysisTests.swift */; };
 		C660F210E7308051C8ECBAC6 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F164155B90A978CA95EFF663 /* Localizable.xcstrings */; };
 		C7F44274A0683A72950ED91F /* CandleChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C1522FC92BBD79EA71606F2 /* CandleChart.swift */; };
 		C8F86E2E7770127866FE6B2B /* PiyasaColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48812635F35F10FBF448FC7C /* PiyasaColor.swift */; };
@@ -63,6 +66,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		2B58199C7064BCCDF97217B7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 184E394E677A5E386F879546 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 40A5FE3ABADCB31C7F11668E;
+			remoteInfo = Piyasa;
+		};
 		FC45577BC70121FC01C60607 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 184E394E677A5E386F879546 /* Project object */;
@@ -94,8 +104,11 @@
 		28CFB2E29E9617AA0CF737C5 /* Candle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Candle.swift; sourceTree = "<group>"; };
 		293093DE6D409E44A91CBCC6 /* FlowLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowLayout.swift; sourceTree = "<group>"; };
 		3461B1A2BF8BDBD573A3FF14 /* Sparkline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sparkline.swift; sourceTree = "<group>"; };
+		3901BCDD30D687FBC963F927 /* Fixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Fixtures.swift; sourceTree = "<group>"; };
 		3B32CEA2AC4E5460881BD371 /* HeroCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroCard.swift; sourceTree = "<group>"; };
+		476754A1E0F88D6D4F6E5573 /* PiyasaTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PiyasaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		48812635F35F10FBF448FC7C /* PiyasaColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PiyasaColor.swift; sourceTree = "<group>"; };
+		4FBEBF23F978150EF7F82FB0 /* AlertRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertRulesTests.swift; sourceTree = "<group>"; };
 		6789A48C3EDA81F73B18771E /* Analysis.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Analysis.swift; sourceTree = "<group>"; };
 		6C1522FC92BBD79EA71606F2 /* CandleChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CandleChart.swift; sourceTree = "<group>"; };
 		72FA950AC5515D1CDAC03DBA /* WatchlistWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchlistWidget.swift; sourceTree = "<group>"; };
@@ -112,6 +125,7 @@
 		9312B6346AF7ED40A65D5C17 /* PiyasaWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PiyasaWidget.entitlements; sourceTree = "<group>"; };
 		9A9175060F4067F48BB40A6E /* MarketView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarketView.swift; sourceTree = "<group>"; };
 		9BAD762B8F0EA3990C1A5039 /* WidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshot.swift; sourceTree = "<group>"; };
+		9F34C5151C8AB11AEAD6A013 /* AnalysisTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisTests.swift; sourceTree = "<group>"; };
 		A09B5EF195D8BD968115D515 /* DerivativesCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DerivativesCard.swift; sourceTree = "<group>"; };
 		A4E7FA40AEB6E99C7379FCE7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AE1C6955BA1C96E3B8A16F05 /* Piyasa.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Piyasa.entitlements; sourceTree = "<group>"; };
@@ -253,6 +267,7 @@
 			isa = PBXGroup;
 			children = (
 				BAE883815ED4867CEF64009F /* Piyasa */,
+				FAC03A8D438E22F2CFE9DFB2 /* PiyasaTests */,
 				0577585C3DC00DF0662CECA8 /* PiyasaWidget */,
 				7ADB7EBF1885CA02DF0A09EB /* Shared */,
 				99C11879F28C6670E3786937 /* Products */,
@@ -286,6 +301,7 @@
 			isa = PBXGroup;
 			children = (
 				F0952F8591032D6EF568F6E9 /* Piyasa.app */,
+				476754A1E0F88D6D4F6E5573 /* PiyasaTests.xctest */,
 				8BE9894DD9D89A19993B9A0B /* PiyasaWidget.appex */,
 			);
 			name = Products;
@@ -342,6 +358,16 @@
 			path = Analysis;
 			sourceTree = "<group>";
 		};
+		FAC03A8D438E22F2CFE9DFB2 /* PiyasaTests */ = {
+			isa = PBXGroup;
+			children = (
+				4FBEBF23F978150EF7F82FB0 /* AlertRulesTests.swift */,
+				9F34C5151C8AB11AEAD6A013 /* AnalysisTests.swift */,
+				3901BCDD30D687FBC963F927 /* Fixtures.swift */,
+			);
+			path = PiyasaTests;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -383,6 +409,24 @@
 			productReference = F0952F8591032D6EF568F6E9 /* Piyasa.app */;
 			productType = "com.apple.product-type.application";
 		};
+		A241378821EDCD5130660F1D /* PiyasaTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DAD78A5414506B92920A4B99 /* Build configuration list for PBXNativeTarget "PiyasaTests" */;
+			buildPhases = (
+				26686038336B0A7E2FC471BC /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B745F8BBA433C095F3727DAF /* PBXTargetDependency */,
+			);
+			name = PiyasaTests;
+			packageProductDependencies = (
+			);
+			productName = PiyasaTests;
+			productReference = 476754A1E0F88D6D4F6E5573 /* PiyasaTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -399,6 +443,9 @@
 					40A5FE3ABADCB31C7F11668E = {
 						DevelopmentTeam = Y2BT3VZF9M;
 						ProvisioningStyle = Automatic;
+					};
+					A241378821EDCD5130660F1D = {
+						DevelopmentTeam = Y2BT3VZF9M;
 					};
 				};
 			};
@@ -422,6 +469,7 @@
 			targets = (
 				40A5FE3ABADCB31C7F11668E /* Piyasa */,
 				36E8A85B5369900C94C8A0E9 /* PiyasaWidget */,
+				A241378821EDCD5130660F1D /* PiyasaTests */,
 			);
 		};
 /* End PBXProject section */
@@ -447,6 +495,16 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		26686038336B0A7E2FC471BC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				92F546EBFF9E42B7D8040977 /* AlertRulesTests.swift in Sources */,
+				C33667C5DE044A89FE6BDFB5 /* AnalysisTests.swift in Sources */,
+				72B91DD9773A371DA13D35A4 /* Fixtures.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		2F357F90505A9CDC9F18DC16 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -513,6 +571,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		B745F8BBA433C095F3727DAF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 40A5FE3ABADCB31C7F11668E /* Piyasa */;
+			targetProxy = 2B58199C7064BCCDF97217B7 /* PBXContainerItemProxy */;
+		};
 		DB770E5F948F697000B49F17 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 36E8A85B5369900C94C8A0E9 /* PiyasaWidget */;
@@ -611,6 +674,23 @@
 			};
 			name = Debug;
 		};
+		49B860FDC8F977BB22BBD073 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.actuntas.piyasa.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Piyasa.app/Piyasa";
+			};
+			name = Debug;
+		};
 		4CFF5EA7ED7A97B811C5DDFB /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -629,6 +709,23 @@
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
 				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		7952F3A8614D9FB49D656D73 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.actuntas.piyasa.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Piyasa.app/Piyasa";
 			};
 			name = Release;
 		};
@@ -776,6 +873,15 @@
 			buildConfigurations = (
 				D723EF67175ECFCAF7F8F524 /* Debug */,
 				4CFF5EA7ED7A97B811C5DDFB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DAD78A5414506B92920A4B99 /* Build configuration list for PBXNativeTarget "PiyasaTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				49B860FDC8F977BB22BBD073 /* Debug */,
+				7952F3A8614D9FB49D656D73 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
