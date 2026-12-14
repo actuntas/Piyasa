@@ -19,7 +19,14 @@ nonisolated struct BinanceClient: Sendable {
 
     private let session: URLSession
 
-    init(session: URLSession = .shared) {
+    /// Fails fast on a hanging network, so the error state shows up in seconds, not minutes.
+    private static let defaultSession: URLSession = {
+        let configuration = URLSessionConfiguration.default
+        configuration.timeoutIntervalForRequest = 15
+        return URLSession(configuration: configuration)
+    }()
+
+    init(session: URLSession = BinanceClient.defaultSession) {
         self.session = session
     }
 

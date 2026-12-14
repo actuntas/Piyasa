@@ -108,7 +108,9 @@ final class MarketStore {
         guard !isRefreshing else { return }
         isRefreshing = true
         defer { isRefreshing = false }
-        if fundingIntervals == nil { fundingIntervals = try? await client.fundingIntervals() }
+        // Binance shortens funding periods in volatile markets, so this is refetched every time,
+        // alongside the loads rather than before them.
+        async let intervals = try? client.fundingIntervals()
         let succeeded = await withTaskGroup(of: Bool.self) { group in
             for entry in entries {
                 group.addTask { await self.load(entry) }
@@ -116,6 +118,10 @@ final class MarketStore {
             var all = true
             for await ok in group { all = all && ok }
             return all
+        }
+        if let fresh = await intervals {
+            fundingIntervals = fresh
+            for entry in entries { entry.derivatives?.fundingIntervalHours = fresh[entry.id] ?? 8 }
         }
         // Failures retry sooner, backing off from 15 seconds up to the normal interval.
         failedRefreshes = succeeded ? 0 : failedRefreshes + 1

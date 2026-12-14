@@ -112,10 +112,10 @@ private struct LoadErrorView: View {
                     isRetrying = false
                 }
             } label: {
-                if isRetrying { ProgressView() } else { Text("Tekrar dene") }
+                if isRetrying || container.market.isRefreshing { ProgressView() } else { Text("Tekrar dene") }
             }
             .buttonStyle(.glass)
-            .disabled(isRetrying)
+            .disabled(isRetrying || container.market.isRefreshing)
             .padding(.top, 4)
         }
         .multilineTextAlignment(.center)

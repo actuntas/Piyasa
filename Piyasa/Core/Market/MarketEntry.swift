@@ -31,14 +31,14 @@ final class MarketEntry: Identifiable {
 
 /// What the user is told when Binance can't be reached.
 enum LoadError: Equatable {
-    /// Binance refuses connections from the user's region (HTTP 451/403).
+    /// Binance refuses connections from the user's region (HTTP 451).
     case regionBlocked
     case offline
     case failed
 
     init(_ error: any Error) {
         switch error {
-        case BinanceClient.Failure.status(451), BinanceClient.Failure.status(403):
+        case BinanceClient.Failure.status(451):
             self = .regionBlocked
         case let error as URLError where Self.offlineCodes.contains(error.code):
             self = .offline

@@ -69,40 +69,6 @@
         }
       }
     },
-    "%@ %@ desteğini yukarı kırdı" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ broke above %2$@ support"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ rompió al alza el soporte de %2$@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ пробил поддержку %2$@ вверх"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@ desteğini yukarı kırdı"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ пробив підтримку %2$@ вгору"
-          }
-        }
-      }
-    },
     "%@ %@ direncinde büyük satış emri" : {
       "localizations" : {
         "en" : {
@@ -133,40 +99,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: великий ордер на продаж біля опору %2$@"
-          }
-        }
-      }
-    },
-    "%@ %@ direncini aşağı kırdı" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ broke below %2$@ resistance"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ rompió a la baja la resistencia de %2$@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ пробил сопротивление %2$@ вниз"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@ direncini aşağı kırdı"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ пробив опір %2$@ вниз"
           }
         }
       }
@@ -986,6 +918,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сповіщення"
+          }
+        }
+      }
+    },
+    "Alarmlar sekmesinden takip etmek istediğin varlıkları aç." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on the assets you want to follow in the Alerts tab."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa en la pestaña Alertas los activos que quieras seguir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включите нужные активы на вкладке «Оповещения»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarmlar sekmesinden takip etmek istediğin varlıkları aç."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкніть потрібні активи на вкладці «Сповіщення»."
+          }
+        }
+      }
+    },
+    "Alarmı açık varlık yok. Yukarıdan seçebilirsin." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No assets have alerts on. You can pick them above."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún activo tiene alertas activadas. Puedes elegirlos arriba."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ни у одного актива не включены оповещения. Выберите их выше."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarmı açık varlık yok. Yukarıdan seçebilirsin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жоден актив не має увімкнених сповіщень. Виберіть їх вище."
+          }
+        }
+      }
+    },
+    "Alarmı açık varlıkların fiyatı ve en yakın seviyeleri. CarPlay'de de görünür." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prices and nearest levels for assets with alerts on. Also shows in CarPlay."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precios y niveles más cercanos de los activos con alertas activadas. También aparece en CarPlay."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цены и ближайшие уровни активов с включёнными оповещениями. Также отображается в CarPlay."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alarmı açık varlıkların fiyatı ve en yakın seviyeleri. CarPlay'de de görünür."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ціни та найближчі рівні активів з увімкненими сповіщеннями. Також показується в CarPlay."
           }
         }
       }
@@ -2418,6 +2452,40 @@
         }
       }
     },
+    "Fiyatları yenile" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh prices"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar precios"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновить цены"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiyatları yenile"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оновити ціни"
+          }
+        }
+      }
+    },
     "Fiyatın ±%@ yakınındaki emirler" : {
       "localizations" : {
         "en" : {
@@ -3234,36 +3302,36 @@
         }
       }
     },
-    "Kapattığın varlıklardan alarm gelmez, listede de görünmez." : {
+    "Kapattığın varlıklardan alarm gelmez, listede de görünmez. Widget ve CarPlay de sadece açık olanları gösterir." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Assets you turn off send no alerts and are hidden from the list."
+            "value" : "Assets you turn off send no alerts and are hidden from the list. The widget and CarPlay also show only the ones that are on."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los activos que desactives no envían alertas ni aparecen en la lista."
+            "value" : "Los activos que desactives no envían alertas ni aparecen en la lista. El widget y CarPlay también muestran solo los activados."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отключённые активы не присылают оповещений и не показываются в списке."
+            "value" : "Отключённые активы не присылают оповещений и не показываются в списке. Виджет и CarPlay тоже показывают только включённые."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kapattığın varlıklardan alarm gelmez, listede de görünmez."
+            "value" : "Kapattığın varlıklardan alarm gelmez, listede de görünmez. Widget ve CarPlay de sadece açık olanları gösterir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вимкнені активи не надсилають сповіщень і не показуються в списку."
+            "value" : "Вимкнені активи не надсилають сповіщень і не показуються в списку. Віджет і CarPlay теж показують лише увімкнені."
           }
         }
       }
@@ -3540,6 +3608,40 @@
         }
       }
     },
+    "R %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "R %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "R %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "R %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "О %@"
+          }
+        }
+      }
+    },
     "RSI" : {
       "shouldTranslate" : false
     },
@@ -3573,6 +3675,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "RSI (денний)"
+          }
+        }
+      }
+    },
+    "S %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "П %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "П %@"
           }
         }
       }
@@ -3851,6 +3987,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Останні сповіщення"
+          }
+        }
+      }
+    },
+    "Takip listesi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watchlist"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista de seguimiento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список наблюдения"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takip listesi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список спостереження"
           }
         }
       }

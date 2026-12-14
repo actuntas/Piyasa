@@ -67,7 +67,7 @@ struct WatchlistWidgetView: View {
             Spacer(minLength: 4)
             HStack(spacing: 4) {
                 if entry.rows.count > rows.count {
-                    Text("+\(entry.rows.count - rows.count)")
+                    Text(verbatim: "+\(entry.rows.count - rows.count)")
                 }
                 Spacer(minLength: 0)
                 updated
@@ -140,10 +140,10 @@ struct WatchlistWidgetView: View {
         HStack(spacing: 6) {
             if let price = row.price {
                 if let support = row.support {
-                    Text("S %\(Format.number(abs(support / price - 1) * 100, 1))").foregroundStyle(PiyasaColor.up)
+                    Text("S \(Format.share(abs(support / price - 1), 1))").foregroundStyle(PiyasaColor.up)
                 }
                 if let resistance = row.resistance {
-                    Text("R %\(Format.number(abs(resistance / price - 1) * 100, 1))").foregroundStyle(PiyasaColor.down)
+                    Text("R \(Format.share(abs(resistance / price - 1), 1))").foregroundStyle(PiyasaColor.down)
                 }
             }
         }

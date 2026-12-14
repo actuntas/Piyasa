@@ -46,6 +46,7 @@
 		AF9DFAF1CDC633BCC34AAC3C /* AlertToast.swift in Sources */ = {isa = PBXBuildFile; fileRef = B65B14279370C0687DED047F /* AlertToast.swift */; };
 		B42AD02EE41173A8D3D756C2 /* FlowLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 293093DE6D409E44A91CBCC6 /* FlowLayout.swift */; };
 		BD5F3E8AAD3EDB118BB5BDE4 /* Indicators.swift in Sources */ = {isa = PBXBuildFile; fileRef = E07A0E87AA0E8A28AD1A06F7 /* Indicators.swift */; };
+		C660F210E7308051C8ECBAC6 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F164155B90A978CA95EFF663 /* Localizable.xcstrings */; };
 		C7F44274A0683A72950ED91F /* CandleChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C1522FC92BBD79EA71606F2 /* CandleChart.swift */; };
 		C8F86E2E7770127866FE6B2B /* PiyasaColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48812635F35F10FBF448FC7C /* PiyasaColor.swift */; };
 		CA40354154B710E4148DAAA5 /* Sparkline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3461B1A2BF8BDBD573A3FF14 /* Sparkline.swift */; };
@@ -349,6 +350,7 @@
 			buildConfigurationList = C65DCD6B2A75CF3D0F9C4DD3 /* Build configuration list for PBXNativeTarget "PiyasaWidget" */;
 			buildPhases = (
 				9D069FB449EAAD925CDB562F /* Sources */,
+				341C9A89B91286D819CA6318 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -425,6 +427,14 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		341C9A89B91286D819CA6318 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C660F210E7308051C8ECBAC6 /* Localizable.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6B3559D64FD4BA2B089F866B /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;

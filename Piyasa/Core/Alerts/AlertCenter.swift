@@ -21,6 +21,9 @@ final class AlertCenter {
         static let strongLevel = 2.5
         /// Levels within this many ATRs of each other across refreshes count as the same level.
         static let sameLevelAtr = 0.3
+        /// A level missing from the analysis this long is forgotten. Longer than a refresh,
+        /// because the analysis leaves out levels the price is sitting on.
+        static let levelMemory: TimeInterval = 15 * 60
         static let historyLimit = 60
     }
 
@@ -35,6 +38,7 @@ final class AlertCenter {
         var price: Double
         /// The side of the level the price was last clearly on: 1 above, -1 below.
         var side: Double?
+        var lastSeen: Date
     }
 
     private struct SymbolMemory {
@@ -105,23 +109,35 @@ final class AlertCenter {
         "\(symbol):\(String(format: "%.5g", price))"
     }
 
-    /// Finds the tracked level for `level`, or starts tracking it. A new level reuses the key
-    /// of a recent alert at nearly the same price, so cooldowns survive relaunches.
-    private func track(_ level: Level, symbol: String, atr: Double, in s: inout SymbolMemory) -> Int {
+    /// Finds the tracked level for `level`, or starts tracking it. Each tracked level is
+    /// claimed by at most one level per pass, so two nearby levels never share state.
+    /// A new level reuses the key of a recent alert at nearly the same price, so cooldowns
+    /// survive relaunches.
+    private func track(_ level: Level, symbol: String, atr: Double, now: Date,
+                       claimed: inout Set<Int>, in s: inout SymbolMemory) -> Int {
         let tolerance = atr * Rules.sameLevelAtr
+        let prices = s.levels.map(\.price)
+        let distance = { (i: Int) in abs(prices[i] - level.price) }
         if let index = s.levels.indices
-            .filter({ abs(s.levels[$0].price - level.price) <= tolerance })
-            .min(by: { abs(s.levels[$0].price - level.price) < abs(s.levels[$1].price - level.price) }) {
+            .filter({ !claimed.contains($0) && distance($0) <= tolerance })
+            .min(by: { distance($0) < distance($1) }) {
             s.levels[index].price = level.price
+            s.levels[index].lastSeen = now
+            claimed.insert(index)
             return index
         }
-        let recent = fired.keys.lazy.compactMap { full -> (key: String, price: Double)? in
+        let taken = Set(s.levels.map(\.key))
+        let recent = fired.keys.compactMap { full -> (key: String, price: Double)? in
             let parts = full.split(separator: ":")
-            guard parts.count == 3, parts[1] == symbol, let price = Double(parts[2]) else { return nil }
-            return ("\(parts[1]):\(parts[2])", price)
+            guard parts.count >= 3, parts[1] == symbol, let price = Double(parts[2]) else { return nil }
+            let key = "\(parts[1]):\(parts[2])"
+            return taken.contains(key) ? nil : (key, price)
         }
-        let reused = recent.first { abs($0.price - level.price) <= tolerance }?.key
-        s.levels.append(TrackedLevel(key: reused ?? key(symbol, level.price), price: level.price))
+        let reused = recent
+            .filter { abs($0.price - level.price) <= tolerance }
+            .min { abs($0.price - level.price) < abs($1.price - level.price) }?.key
+        s.levels.append(TrackedLevel(key: reused ?? key(symbol, level.price), price: level.price, lastSeen: now))
+        claimed.insert(s.levels.count - 1)
         return s.levels.count - 1
     }
 
@@ -133,37 +149,41 @@ final class AlertCenter {
         defer { memory[asset.symbol] = s }
         let p = { Format.price($0, asset.decimals) }
 
-        var seen: Set<String> = []
+        let now = Date.now
+
+        /// Inside the band around a level its side stays as it was, so the price has to clear
+        /// the band on the other side to count as a break, however slowly it gets there.
+        /// Breaking upward goes through resistance and downward through support, whatever the
+        /// level is classed as now. Each direction has its own cooldown, so a failed breakout
+        /// is reported too.
+        func checkBreak(_ index: Int) -> Bool {
+            let levelPrice = s.levels[index].price, distance = price - levelPrice
+            guard abs(distance) >= a.atr * Rules.breakAtr else { return false }
+            let side: Double = distance > 0 ? 1 : -1
+            let broke = s.levels[index].side.map { $0 != side } ?? false
+            s.levels[index].side = side
+            guard broke else { return false }
+            let up = side > 0
+            let code = asset.code, shown = p(levelPrice)
+            fire(.break, "\(s.levels[index].key):\(up ? "up" : "down")", severity: .high, asset: asset,
+                 title: up
+                    ? String(localized: "\(code) \(shown) direncini yukarı kırdı")
+                    : String(localized: "\(code) \(shown) desteğini aşağı kırdı"),
+                 body: String(localized: "Fiyat şu an \(p(price)).") + " " + (up
+                    ? String(localized: "Gün bu seviyenin üzerinde kapanırsa yükselişin devam etme ihtimali artar.")
+                    : String(localized: "Gün bu seviyenin altında kapanırsa düşüşün devam etme ihtimali artar.")))
+            return true
+        }
+
+        var claimed: Set<Int> = []
         for (level, kind) in strongLevels(a) {
-            let index = track(level, symbol: asset.symbol, atr: a.atr, in: &s)
+            let index = track(level, symbol: asset.symbol, atr: a.atr, now: now, claimed: &claimed, in: &s)
             let levelKey = s.levels[index].key
-            seen.insert(levelKey)
             let distance = price - level.price
             let isResistance = kind == .resistance
 
-            // Inside the band around the level the side stays as it was, so the price has to
-            // clear the band on the other side to count as a break, however slowly it gets there.
-            var broke = false
-            if abs(distance) >= a.atr * Rules.breakAtr {
-                let side: Double = distance > 0 ? 1 : -1
-                broke = s.levels[index].side.map { $0 != side } ?? false
-                s.levels[index].side = side
-            }
-
-            if broke {
-                let up = distance > 0
-                let code = asset.code, levelPrice = p(level.price)
-                let title = switch (isResistance, up) {
-                case (true, true): String(localized: "\(code) \(levelPrice) direncini yukarı kırdı")
-                case (true, false): String(localized: "\(code) \(levelPrice) direncini aşağı kırdı")
-                case (false, true): String(localized: "\(code) \(levelPrice) desteğini yukarı kırdı")
-                case (false, false): String(localized: "\(code) \(levelPrice) desteğini aşağı kırdı")
-                }
-                fire(.break, levelKey, severity: .high, asset: asset,
-                     title: title,
-                     body: String(localized: "Fiyat şu an \(p(price)).") + " " + (up
-                        ? String(localized: "Gün bu seviyenin üzerinde kapanırsa yükselişin devam etme ihtimali artar.")
-                        : String(localized: "Gün bu seviyenin altında kapanırsa düşüşün devam etme ihtimali artar.")))
+            if checkBreak(index) {
+                continue
             } else if abs(distance) <= a.atr * Rules.approachAtr, isResistance ? distance < 0 : distance > 0 {
                 let gap = Format.share(abs(level.price / price - 1), 1)
                 let current = p(price), levelPrice = p(level.price)
@@ -176,10 +196,14 @@ final class AlertCenter {
                         : String(localized: "Fiyat \(current), destek \(levelPrice). Arada \(gap) var. Burada alım gelip fiyat toparlanabilir ya da seviye kırılabilir."))
             }
         }
-        s.levels.removeAll { !seen.contains($0.key) }
+        // Levels left out of this analysis, usually because the price is sitting on them,
+        // are still watched for a break until they're forgotten.
+        for index in s.levels.indices where !claimed.contains(index) {
+            _ = checkBreak(index)
+        }
+        s.levels.removeAll { now.timeIntervalSince($0.lastSeen) > Rules.levelMemory }
 
         // Sharp move over the rolling window
-        let now = Date.now
         s.prices.append((now, price))
         s.prices.removeAll { now.timeIntervalSince($0.time) > Rules.sharpMoveWindow }
         if let first = s.prices.first, now.timeIntervalSince(first.time) > Rules.sharpMoveWindow * 0.5 {
@@ -203,8 +227,10 @@ final class AlertCenter {
         var s = memory[asset.symbol, default: SymbolMemory()]
         defer { memory[asset.symbol] = s }
 
-        if let funding = entry.derivatives?.fundingPct, funding.isFinite {
-            let sign: Double = abs(funding) < Rules.fundingFlipMinPct ? 0 : (funding > 0 ? 1 : -1)
+        if let d = entry.derivatives, let funding = d.fundingPct, funding.isFinite {
+            // The threshold is per 8 hours; shorter funding periods carry proportionally less.
+            let threshold = Rules.fundingFlipMinPct * Double(d.fundingIntervalHours) / 8
+            let sign: Double = abs(funding) < threshold ? 0 : (funding > 0 ? 1 : -1)
             if let prev = s.funding, prev != 0, sign != 0, sign != prev {
                 fire(.funding, asset.symbol, severity: .medium, asset: asset,
                      title: sign < 0
@@ -237,9 +263,11 @@ final class AlertCenter {
         let asset = entry.asset
         var s = memory[asset.symbol, default: SymbolMemory()]
         defer { memory[asset.symbol] = s }
+        var claimed: Set<Int> = []
         for (level, kind) in strongLevels(a) {
+            let index = track(level, symbol: asset.symbol, atr: a.atr, now: .now, claimed: &claimed, in: &s)
             guard let wall = walls.wall(near: level, kind: kind) else { continue }
-            let levelKey = s.levels[track(level, symbol: asset.symbol, atr: a.atr, in: &s)].key
+            let levelKey = s.levels[index].key
             let isResistance = kind == .resistance
             let code = asset.code, levelPrice = Format.price(level.price, asset.decimals)
             let usd = Format.usd(wall.usd), multiple = Format.number(wall.multiple, 1)

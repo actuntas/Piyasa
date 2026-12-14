@@ -54,6 +54,7 @@ targets:
       - Piyasa/Core/Binance/BinanceClient.swift
       - Piyasa/DesignSystem/Foundation/Format.swift
       - Piyasa/DesignSystem/Tokens/PiyasaColor.swift
+      - Piyasa/Resources/Localizable.xcstrings
     entitlements:
       path: PiyasaWidget/PiyasaWidget.entitlements
       properties:
