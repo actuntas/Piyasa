@@ -15,18 +15,18 @@ struct AssetStrip: View {
         let market = container.market
         ScrollViewReader { proxy in
             ScrollView(.horizontal) {
-                GlassEffectContainer(spacing: 10) {
-                    HStack(spacing: 10) {
-                        ForEach(market.entries) { entry in
-                            AssetCard(entry: entry, isSelected: entry.id == market.selectedSymbol) {
-                                market.select(entry.id)
-                            }
-                            .id(entry.id)
+                // No GlassEffectContainer: with the cards this close it blends neighbouring
+                // glass together, and the selected card's tint bled into the cards beside it.
+                HStack(spacing: 10) {
+                    ForEach(market.entries) { entry in
+                        AssetCard(entry: entry, isSelected: entry.id == market.selectedSymbol) {
+                            market.select(entry.id)
                         }
+                        .id(entry.id)
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 6)
                 }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 6)
             }
             .scrollIndicators(.hidden)
             .scrollClipDisabled()
@@ -74,19 +74,33 @@ private struct AssetCard: View {
             .foregroundStyle(PiyasaColor.textPrimary)
             .frame(width: 128, alignment: .leading)
             .padding(12)
+            .background {
+                if isSelected {
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .fill(PiyasaColor.accent.opacity(0.22))
+                }
+            }
+            // Not interactive glass: inside a scroll view it kept a pressed card's old look
+            // after the touch ended, so a previous selection could stay lit.
+            .glassEffect(.regular, in: .rect(cornerRadius: 22))
+            .overlay {
+                if isSelected {
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .strokeBorder(PiyasaColor.accent.opacity(0.7), lineWidth: 1)
+                }
+            }
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .glassEffect(
-            isSelected ? .regular.tint(PiyasaColor.accent.opacity(0.22)).interactive() : .regular.interactive(),
-            in: .rect(cornerRadius: 22)
-        )
-        .overlay {
-            if isSelected {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .strokeBorder(PiyasaColor.accent.opacity(0.7), lineWidth: 1)
-            }
-        }
+        .buttonStyle(CardPressStyle())
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+/// Shrinks the card slightly while it's held down.
+private struct CardPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .animation(.snappy(duration: 0.2), value: configuration.isPressed)
     }
 }

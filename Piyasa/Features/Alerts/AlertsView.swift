@@ -74,13 +74,8 @@ struct AlertsView: View {
                     .foregroundStyle(PiyasaColor.textTertiary)
             } else {
                 ForEach(items) { alert in
-                    Button {
-                        container.show(alert.symbol)
-                    } label: {
-                        AlertContent(alert: alert)
-                            .padding(.vertical, 4)
-                    }
-                    .buttonStyle(.plain)
+                    AlertContent(alert: alert)
+                        .padding(.vertical, 4)
                 }
             }
         } header: {
@@ -105,12 +100,7 @@ struct AlertsView: View {
                     .foregroundStyle(PiyasaColor.textTertiary)
             }
             ForEach(items) { item in
-                Button {
-                    container.show(item.entry.id)
-                } label: {
-                    WatchRow(item: item)
-                }
-                .buttonStyle(.plain)
+                WatchRow(item: item)
             }
         } header: {
             Text("How close is the price to its levels?")

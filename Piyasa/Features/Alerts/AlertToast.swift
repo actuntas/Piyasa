@@ -15,8 +15,8 @@ struct AlertToast: View {
         ZStack {
             if let alert = container.alerts.toast {
                 Button {
-                    container.show(alert.symbol)
                     container.alerts.toast = nil
+                    container.tab = .alerts
                 } label: {
                     AlertContent(alert: alert, compact: true)
                         .padding(14)

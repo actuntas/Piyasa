@@ -28,7 +28,7 @@ final class AppContainer {
         #endif
     }
 
-    /// Opens an asset on the market tab, from an alert or the proximity list.
+    /// Opens an asset on the market tab, from a widget link.
     func show(_ symbol: String) {
         market.select(symbol)
         tab = .market
