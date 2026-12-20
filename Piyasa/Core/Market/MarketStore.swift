@@ -96,12 +96,19 @@ final class MarketStore {
         case .ticker(let ticker):
             guard let entry = entry(for: ticker.symbol) else { return }
             // Binance resends the ticker every second when only the volume moved. Observation
-            // notifies on every write, equal or not, so skipping these spares the chart and
-            // sparklines a redraw for nearly half the messages.
+            // notifies on every write, equal or not, so unchanged values aren't written: that
+            // spares the chart and sparklines a redraw for nearly half the messages.
             if entry.change24h != ticker.changePct { entry.change24h = ticker.changePct }
-            guard entry.livePrice != ticker.price else { return }
-            entry.livePrice = ticker.price
-            entry.candles?.apply(livePrice: ticker.price)
+            if entry.livePrice != ticker.price { entry.livePrice = ticker.price }
+            // A refresh replaces the candles with a snapshot that may close elsewhere, so this
+            // compares with the candles themselves rather than with the last live price.
+            if let candles = entry.candles,
+               candles.daily.last?.close != ticker.price || candles.intraday.last?.close != ticker.price {
+                entry.candles?.apply(livePrice: ticker.price)
+            }
+            // Every tick still goes to the alerts, which observe nothing: the sharp-move window
+            // needs the flat samples as its baseline, and new levels from a refresh are checked
+            // against the current price right away.
             alerts.onPrice(entry)
         }
     }
