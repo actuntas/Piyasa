@@ -95,8 +95,12 @@ final class MarketStore {
             if isOn { connected.insert(market) } else { connected.remove(market) }
         case .ticker(let ticker):
             guard let entry = entry(for: ticker.symbol) else { return }
+            // Binance resends the ticker every second when only the volume moved. Observation
+            // notifies on every write, equal or not, so skipping these spares the chart and
+            // sparklines a redraw for nearly half the messages.
+            if entry.change24h != ticker.changePct { entry.change24h = ticker.changePct }
+            guard entry.livePrice != ticker.price else { return }
             entry.livePrice = ticker.price
-            entry.change24h = ticker.changePct
             entry.candles?.apply(livePrice: ticker.price)
             alerts.onPrice(entry)
         }
