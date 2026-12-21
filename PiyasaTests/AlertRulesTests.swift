@@ -139,6 +139,77 @@ struct ApproachTests {
         h.tick(980, 970, 980, 970, 980)
         #expect(h.count(.approach) == 1)
     }
+
+    @Test func hoveringNearTheLevelDoesNotRepeat() {
+        let h = AlertHarness()
+        h.setLevels(resistance: [1000])
+        let cooldown = AlertRecord.Kind.approach.cooldown
+        for _ in 0..<4 {                  // still near the level well past one cooldown
+            h.tick(980)
+            h.advance(cooldown / 2)
+        }
+        h.tick(980)
+        #expect(h.count(.approach) == 1)
+    }
+
+    @Test func approachRepeatsAfterLeavingForACooldown() {
+        let h = AlertHarness()
+        h.setLevels(resistance: [1000])
+        h.tick(980, 900)
+        h.advance(AlertRecord.Kind.approach.cooldown + 60)
+        h.tick(980)
+        #expect(h.count(.approach) == 2)
+    }
+}
+
+@MainActor
+struct WallTests {
+    private func walls(bidAt price: Double) -> BookWalls {
+        BookWalls(binSize: 5, bidWalls: [Wall(price: price, usd: 2_000_000, multiple: 6)], askWalls: [],
+                  bidShare: nil, bidNear: 0, askNear: 0, updatedAt: .now)
+    }
+
+    @Test func standingWallFiresOnce() {
+        let h = AlertHarness()
+        h.setLevels(support: [1000])
+        h.entry.livePrice = 1050
+        h.entry.walls = walls(bidAt: 1000)
+        let cooldown = AlertRecord.Kind.wall.cooldown
+        for _ in 0..<5 {                  // the wall stays for a day and a half
+            h.center.onWalls(h.entry)
+            h.advance(cooldown / 2)
+        }
+        #expect(h.count(.wall) == 1)
+    }
+
+    @Test func standingWallStaysQuietAcrossARelaunch() {
+        let first = AlertHarness()
+        first.setLevels(support: [1000])
+        first.entry.walls = walls(bidAt: 1000)
+        first.center.onWalls(first.entry)
+        first.advance(AlertRecord.Kind.wall.cooldown / 2)
+        first.center.onWalls(first.entry)
+
+        let second = AlertHarness(defaults: first.defaults)
+        second.advance(AlertRecord.Kind.wall.cooldown * 1.2)   // past the first firing's cooldown, not the renewal's
+        second.setLevels(support: [1002])
+        second.entry.walls = walls(bidAt: 1002)
+        second.center.onWalls(second.entry)
+        #expect(second.count(.wall) == 1, "only the wall carried over from the first run")
+    }
+
+    @Test func wallReturningAfterACooldownFiresAgain() {
+        let h = AlertHarness()
+        h.setLevels(support: [1000])
+        h.entry.walls = walls(bidAt: 1000)
+        h.center.onWalls(h.entry)
+        h.entry.walls = walls(bidAt: 500)   // gone
+        h.center.onWalls(h.entry)
+        h.advance(AlertRecord.Kind.wall.cooldown + 60)
+        h.entry.walls = walls(bidAt: 1000)
+        h.center.onWalls(h.entry)
+        #expect(h.count(.wall) == 2)
+    }
 }
 
 @MainActor

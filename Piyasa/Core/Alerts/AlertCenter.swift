@@ -56,6 +56,7 @@ final class AlertCenter {
     var isViewingAlerts = false
 
     @ObservationIgnored private var fired: [String: Date]
+    @ObservationIgnored private var firedSavedAt: Date = .distantPast
     @ObservationIgnored private var memory: [String: SymbolMemory] = [:]
     @ObservationIgnored private let defaults: UserDefaults
     /// Injected so tests can step through time.
@@ -190,7 +191,7 @@ final class AlertCenter {
             } else if abs(distance) <= a.atr * Rules.approachAtr, isResistance ? distance < 0 : distance > 0 {
                 let gap = Format.share(abs(level.price / price - 1), 1)
                 let current = p(price), levelPrice = p(level.price)
-                fire(.approach, levelKey, severity: .medium, asset: asset,
+                fire(.approach, levelKey, severity: .medium, asset: asset, ongoing: true,
                      title: isResistance
                         ? String(localized: "\(asset.code) is nearing resistance")
                         : String(localized: "\(asset.code) is nearing support"),
@@ -274,7 +275,7 @@ final class AlertCenter {
             let isResistance = kind == .resistance
             let code = asset.code, levelPrice = Format.price(level.price, asset.decimals)
             let usd = Format.usd(wall.usd), multiple = Format.number(wall.multiple, 1)
-            fire(.wall, levelKey, severity: .info, asset: asset,
+            fire(.wall, levelKey, severity: .info, asset: asset, ongoing: true,
                  title: isResistance
                     ? String(localized: "\(code): large sell order at \(levelPrice) resistance")
                     : String(localized: "\(code): large buy order at \(levelPrice) support"),
@@ -299,10 +300,22 @@ final class AlertCenter {
 
     // MARK: - Firing
 
-    private func fire(_ kind: AlertRecord.Kind, _ key: String, severity: AlertRecord.Severity, asset: Asset, title: String, body: String) {
+    /// An `ongoing` alert reports a state rather than an event, such as a wall sitting at a level
+    /// or the price hovering near one. While the state holds its cooldown starts over, so it
+    /// fires again only after the state has been gone for a whole cooldown, not every time
+    /// the cooldown runs out.
+    private func fire(_ kind: AlertRecord.Kind, _ key: String, severity: AlertRecord.Severity, asset: Asset,
+                      ongoing: Bool = false, title: String, body: String) {
         let now = clock()
         let fullKey = "\(kind.rawValue):\(key)"
-        if let last = fired[fullKey], now.timeIntervalSince(last) < kind.cooldown { return }
+        if let last = fired[fullKey], now.timeIntervalSince(last) < kind.cooldown {
+            if ongoing {
+                fired[fullKey] = now
+                // Approaches renew on every tick, so the renewal is written out at most once a minute.
+                if now.timeIntervalSince(firedSavedAt) >= 60 { saveFired(now) }
+            }
+            return
+        }
         fired[fullKey] = now
         fired = fired.filter { now.timeIntervalSince($0.value) <= 24 * 3600 }
 
@@ -320,8 +333,12 @@ final class AlertCenter {
     }
 
     private func save() {
-        let encoder = JSONEncoder()
-        defaults.set(try? encoder.encode(history), forKey: Keys.history)
-        defaults.set(try? encoder.encode(fired), forKey: Keys.fired)
+        defaults.set(try? JSONEncoder().encode(history), forKey: Keys.history)
+        saveFired(clock())
+    }
+
+    private func saveFired(_ now: Date) {
+        defaults.set(try? JSONEncoder().encode(fired), forKey: Keys.fired)
+        firedSavedAt = now
     }
 }
