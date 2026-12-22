@@ -47,7 +47,7 @@ xcodebuild test -project Piyasa.xcodeproj -scheme Piyasa \
 ## Things to know
 
 - Alerts only fire while the app is open. There's no server behind it.
-- Binance is blocked in some regions, the US for example.
+- Binance is blocked in some regions.
 - It isn't affiliated with Binance, and none of it is investment advice.
 
 [MIT](LICENSE)
