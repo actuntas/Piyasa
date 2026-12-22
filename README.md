@@ -9,6 +9,7 @@ I wanted support and resistance levels, plus a nudge when price got close to one
 There's no asset picker. The list is hard-coded to the seven I happen to watch: BTC, ETH, SOL, XRP, AVAX, gold and silver. If yours are different, change `Asset.swift`.
 
 <p>
+  <img src="docs/screenshots/tour.gif" width="260" alt="Switching assets and timeframes, with a live alert">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/market-dark.png">
     <img src="docs/screenshots/market-light.png" width="260" alt="Market screen">
@@ -26,6 +27,11 @@ There's no asset picker. The list is hard-coded to the seven I happen to watch: 
 - A candle chart with those levels on it.
 - Alerts when price nears or breaks a level, moves sharply, or funding flips, each with a short explanation.
 - A widget for the home screen, lock screen and CarPlay.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/widget-dark.png">
+  <img src="docs/screenshots/widget-light.png" width="360" alt="Home screen widget">
+</picture>
 
 It's plain SwiftUI with no dependencies.
 
