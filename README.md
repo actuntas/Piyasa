@@ -1,16 +1,22 @@
 # Piyasa
 
 [![Tests](https://github.com/actuntas/Piyasa/actions/workflows/tests.yml/badge.svg)](https://github.com/actuntas/Piyasa/actions/workflows/tests.yml)
+![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)
+![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 
 I wanted support and resistance levels, plus a nudge when price got close to one, without opening a full charting app every time. So I wrote this iOS version of my [web dashboard](https://actuntas.github.io/finance/), for myself and for fun.
 
 There's no asset picker. The list is hard-coded to the seven I happen to watch: BTC, ETH, SOL, XRP, AVAX, gold and silver. If yours are different, change `Asset.swift`.
 
 <p>
-  <img src="docs/screenshots/market-light.png" width="200" alt="Market screen, light">
-  <img src="docs/screenshots/market-dark.png" width="200" alt="Market screen, dark">
-  <img src="docs/screenshots/alerts-light.png" width="200" alt="Alerts screen, light">
-  <img src="docs/screenshots/alerts-dark.png" width="200" alt="Alerts screen, dark">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/market-dark.png">
+    <img src="docs/screenshots/market-light.png" width="260" alt="Market screen">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/alerts-dark.png">
+    <img src="docs/screenshots/alerts-light.png" width="260" alt="Alerts screen">
+  </picture>
 </p>
 
 ## What it does
